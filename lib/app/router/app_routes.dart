@@ -1,0 +1,22 @@
+abstract class AppRoutes {
+  // Auth
+  static const String login = '/login';
+  static const String loginName = 'login';
+
+  // Shell Tabs
+  static const String dashboard = '/dashboard';
+  static const String dashboardName = 'dashboard';
+
+  static const String products = '/products';
+  static const String productsName = 'products';
+
+  static const String inventory = '/inventory';
+  static const String inventoryName = 'inventory';
+
+  static const String profile = '/profile';
+  static const String profileName = 'profile';
+
+  // Sub-routes (Deep routes that push on top of shell)
+  static const String productDetails = 'details/:id';
+  static const String productDetailsName = 'productDetails';
+}
