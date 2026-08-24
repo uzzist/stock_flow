@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
 
 void main() {
-  runApp(const StockFlowApp());
+  runApp(
+    // ProviderScope stores state for all Riverpod providers across the app
+    const ProviderScope(child: StockFlowApp()),
+  );
 }
