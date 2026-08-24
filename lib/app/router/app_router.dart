@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import 'app_routes.dart';
 import 'main_shell_screen.dart';
@@ -38,7 +39,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.login,
         name: AppRoutes.loginName,
-        builder: (context, state) => const LoginPlaceholderScreen(),
+        builder: (context, state) => const LoginPage(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -88,47 +89,6 @@ final routerProvider = Provider<GoRouter>((ref) {
 });
 
 // Interactive Authentication Placeholder Screens
-class LoginPlaceholderScreen extends ConsumerWidget {
-  const LoginPlaceholderScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authNotifierProvider);
-    final isLoading = authState.isLoading;
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('StockFlow Login')),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (authState.hasError) ...[
-                Text(
-                  'Error: ${authState.error}',
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-                const SizedBox(height: 16),
-              ],
-              isLoading
-                  ? const CircularProgressIndicator()
-                  : ElevatedButton(
-                      onPressed: () {
-                        ref
-                            .read(authNotifierProvider.notifier)
-                            .login('admin@stockflow.com', 'password');
-                      },
-                      child: const Text('Simulate Admin Login'),
-                    ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class DashboardPlaceholderScreen extends ConsumerWidget {
   const DashboardPlaceholderScreen({super.key});
 
@@ -164,6 +124,7 @@ class ProfilePlaceholderScreen extends ConsumerWidget {
           onPressed: () => ref.read(authNotifierProvider.notifier).logout(),
           style: ElevatedButton.styleFrom(
             backgroundColor: Theme.of(context).colorScheme.error,
+            foregroundColor: Theme.of(context).colorScheme.onError,
           ),
           child: const Text('Logout'),
         ),
