@@ -1,40 +1,46 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/datasources/auth_remote_datasource.dart';
+import '../../data/repositories/auth_repository_impl.dart';
+import '../../domain/repositories/auth_repository.dart';
 import '../../domain/user_entity.dart';
 
+// Datasource Provider
+final authRemoteDatasourceProvider = Provider<AuthRemoteDatasource>((ref) {
+  return FakeAuthRemoteDatasourceImpl();
+});
+
+// Repository Provider (Injects Datasource)
+final authRepositoryProvider = Provider<AuthRepository>((ref) {
+  final remoteDatasource = ref.watch(authRemoteDatasourceProvider);
+  return AuthRepositoryImpl(remoteDatasource);
+});
+
+// AsyncNotifier (Injects Repository)
 class AuthNotifier extends AsyncNotifier<UserEntity?> {
+  late final AuthRepository _repository;
+
   @override
   Future<UserEntity?> build() async {
-    // Simulated auth status check on startup (e.g., checking local secure storage token)
-    return null; // Null means unauthenticated initially
+    _repository = ref.watch(authRepositoryProvider);
+    return _repository.getCurrentUser();
   }
 
   Future<void> login(String email, String password) async {
     state = const AsyncLoading();
 
     state = await AsyncValue.guard(() async {
-      // Simulate network authentication request delay
-      await Future.delayed(const Duration(seconds: 1));
-
-      if (email == 'admin@stockflow.com' && password == 'password') {
-        return const UserEntity(
-          id: 'usr_001',
-          email: 'admin@stockflow.com',
-          name: 'Muhammad Uzair',
-        );
-      }
-      throw Exception('Invalid warehouse credentials.');
+      return _repository.login(email: email, password: password);
     });
   }
 
   Future<void> logout() async {
     state = const AsyncLoading();
-    await Future.delayed(const Duration(milliseconds: 500));
+    await _repository.logout();
     state = const AsyncData(null);
   }
 }
 
-// Explicit Provider Declaration
 final authNotifierProvider = AsyncNotifierProvider<AuthNotifier, UserEntity?>(
   AuthNotifier.new,
 );
