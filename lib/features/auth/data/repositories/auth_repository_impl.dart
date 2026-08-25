@@ -10,7 +10,6 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<UserEntity?> getCurrentUser() async {
-    // We will hook this up to flutter_secure_storage in a later phase
     return null;
   }
 
@@ -24,12 +23,13 @@ class AuthRepositoryImpl implements AuthRepository {
 
       // Map Data Model -> Domain Entity
       return UserEntity(
-        id: userModel.id,
+        id: userModel.id.toString(),
         email: userModel.email,
-        name: userModel.name,
+        name: '${userModel.firstName} ${userModel.lastName}'.trim(),
       );
     } catch (e) {
-      if (e.toString().contains('INVALID_CREDENTIALS')) {
+      if (e.toString().contains('Invalid credentials') ||
+          e.toString().contains('400')) {
         throw const InvalidCredentialsFailure();
       }
       throw const NetworkFailure();

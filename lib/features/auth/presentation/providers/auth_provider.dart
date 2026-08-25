@@ -1,13 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/network/network_providers.dart';
 import '../../data/datasources/auth_remote_datasource.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/user_entity.dart';
 
-// Datasource Provider
+// Datasource Provider (Injects DioClient)
 final authRemoteDatasourceProvider = Provider<AuthRemoteDatasource>((ref) {
-  return FakeAuthRemoteDatasourceImpl();
+  final dioClient = ref.watch(dioClientProvider);
+  return AuthRemoteDatasourceImpl(dioClient);
 });
 
 // Repository Provider (Injects Datasource)
@@ -26,11 +28,11 @@ class AuthNotifier extends AsyncNotifier<UserEntity?> {
     return _repository.getCurrentUser();
   }
 
-  Future<void> login(String email, String password) async {
+  Future<void> login(String username, String password) async {
     state = const AsyncLoading();
 
     state = await AsyncValue.guard(() async {
-      return _repository.login(email: email, password: password);
+      return _repository.login(email: username, password: password);
     });
   }
 
