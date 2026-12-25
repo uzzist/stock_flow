@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+
 import 'api_endpoints.dart';
 import 'api_exception.dart';
 import 'interceptors/logging_interceptor.dart';
@@ -23,10 +24,10 @@ class DioClient {
   }
 
   Future<dynamic> get(
-      String path, {
-        Map<String, dynamic>? queryParameters,
-        Options? options,
-      }) async {
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+  }) async {
     try {
       final response = await _dio.get(
         path,
@@ -40,11 +41,11 @@ class DioClient {
   }
 
   Future<dynamic> post(
-      String path, {
-        dynamic data,
-        Map<String, dynamic>? queryParameters,
-        Options? options,
-      }) async {
+    String path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+  }) async {
     try {
       final response = await _dio.post(
         path,

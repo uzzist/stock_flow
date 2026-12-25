@@ -52,11 +52,7 @@ class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
   Future<UserModel> login(String username, String password) async {
     final response = await _dioClient.post(
       ApiEndpoints.login,
-      data: {
-        'username': username,
-        'password': password,
-        'expiresInMins': 60,
-      },
+      data: {'username': username, 'password': password, 'expiresInMins': 60},
     );
 
     return UserModel.fromJson(response as Map<String, dynamic>);

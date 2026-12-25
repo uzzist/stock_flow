@@ -24,7 +24,9 @@ class LoggingInterceptor extends Interceptor {
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     if (kDebugMode) {
-      _logger.d('✅ RESPONSE[${response.statusCode}] => PATH: ${response.requestOptions.path}');
+      _logger.d(
+        '✅ RESPONSE[${response.statusCode}] => PATH: ${response.requestOptions.path}',
+      );
     }
     super.onResponse(response, handler);
   }
