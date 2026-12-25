@@ -1,0 +1,13 @@
+import 'inventory_transactions.dart';
+
+CREATE TRIGGER inventory_transactions_no_update
+BEFORE UPDATE ON inventory_transactions
+BEGIN
+  SELECT RAISE(ABORT, 'inventory_transactions is append-only');
+END;
+
+CREATE TRIGGER inventory_transactions_no_delete
+BEFORE DELETE ON inventory_transactions
+BEGIN
+  SELECT RAISE(ABORT, 'inventory_transactions is append-only');
+END;
