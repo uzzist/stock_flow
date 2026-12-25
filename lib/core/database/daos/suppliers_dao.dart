@@ -19,14 +19,12 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   Future<int> insertSupplier(SuppliersCompanion entry) =>
       into(suppliers).insert(entry);
 
-  /// Returns whether a supplier with [id] existed.
   Future<bool> updateSupplier(int id, SuppliersCompanion changes) async {
     final count = await (update(suppliers)..where((s) => s.id.equals(id)))
         .write(changes.copyWith(updatedAt: Value(DateTime.now().toUtc())));
     return count > 0;
   }
 
-  /// Products from this supplier are kept without a supplier.
   Future<bool> deleteSupplier(int id) async {
     final count = await (delete(suppliers)..where((s) => s.id.equals(id))).go();
     return count > 0;

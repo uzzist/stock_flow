@@ -12,25 +12,18 @@ class InventoryTransactionsDao extends DatabaseAccessor<AppDatabase>
     with _$InventoryTransactionsDaoMixin {
   InventoryTransactionsDao(super.db);
 
-  /// Newest movements first.
   Stream<List<InventoryTransactionRow>> watchRecent({int limit = 50}) =>
       (select(inventoryTransactions)
             ..orderBy([(t) => OrderingTerm.desc(t.id)])
             ..limit(limit))
           .watch();
 
-  /// Newest movements of one product first.
   Stream<List<InventoryTransactionRow>> watchForProduct(int productId) =>
       (select(inventoryTransactions)
             ..where((t) => t.productId.equals(productId))
             ..orderBy([(t) => OrderingTerm.desc(t.id)]))
           .watch();
 
-  /// Appends a movement to the ledger and updates the product's on-hand
-  /// quantity in one transaction. This is the only way stock changes.
-  ///
-  /// [quantityDelta] is signed: positive for a receipt, negative for an issue.
-  /// Throws [ProductNotFoundException] or [InsufficientStockException].
   Future<InventoryTransactionRow> recordMovement({
     required int productId,
     required StockMovementType type,

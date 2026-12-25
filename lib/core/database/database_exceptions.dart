@@ -1,4 +1,3 @@
-/// Thrown when a stock movement targets a missing or deleted product.
 class ProductNotFoundException implements Exception {
   final int productId;
 
@@ -8,7 +7,6 @@ class ProductNotFoundException implements Exception {
   String toString() => 'Product $productId was not found.';
 }
 
-/// Thrown when a stock movement would take the on-hand quantity below zero.
 class InsufficientStockException implements Exception {
   final int available;
   final int requested;

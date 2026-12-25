@@ -157,8 +157,6 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
   final DateTime createdAt;
   final DateTime updatedAt;
   final int id;
-
-  /// Stable identifier shared with the API, e.g. `mens-shirts`.
   final String slug;
   final String name;
   const CategoryRow({
@@ -1202,23 +1200,14 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
   final DateTime createdAt;
   final DateTime updatedAt;
   final int id;
-
-  /// Server id; null until a locally created product has been synced.
   final int? remoteId;
   final String sku;
   final String name;
   final String description;
   final int? categoryId;
   final int? supplierId;
-
-  /// Price in minor currency units (cents), never a floating-point amount.
   final int priceMinor;
-
-  /// On-hand quantity. After creation this only changes together with a row in
-  /// the stock ledger; see `InventoryTransactionsDao.recordMovement`.
   final int stockQuantity;
-
-  /// The product counts as low on stock at or below this quantity.
   final int reorderLevel;
   final String? barcode;
   final String? thumbnailUrl;
@@ -1888,11 +1877,7 @@ class InventoryTransactionRow extends DataClass
   final int id;
   final int productId;
   final StockMovementType type;
-
-  /// Signed change: positive adds stock, negative removes it.
   final int quantityDelta;
-
-  /// On-hand quantity immediately after this movement.
   final int stockAfter;
   final String? note;
   final DateTime createdAt;
@@ -2420,13 +2405,8 @@ class $SyncQueueTable extends SyncQueue
 class SyncQueueRow extends DataClass implements Insertable<SyncQueueRow> {
   final int id;
   final SyncEntityType entityType;
-
-  /// Local id of the affected row. Not a foreign key, because the entry may
-  /// refer to any of several tables.
   final int entityId;
   final SyncOperation operation;
-
-  /// JSON request body.
   final String payload;
   final SyncStatus status;
   final int attempts;

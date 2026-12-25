@@ -8,7 +8,6 @@ import 'daos/suppliers_dao.dart';
 import 'daos/sync_queue_dao.dart';
 import 'database_connection.dart';
 
-/// Tests override this with an in-memory database.
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
   final database = AppDatabase(openDatabaseConnection());
   ref.onDispose(database.close);

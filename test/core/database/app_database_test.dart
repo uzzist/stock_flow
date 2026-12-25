@@ -3,9 +3,9 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stock_flow/core/database/app_database.dart';
-import 'package:stock_flow/core/database/daos/products_dao.dart';
 import 'package:stock_flow/core/database/database_exceptions.dart';
 import 'package:stock_flow/core/database/database_providers.dart';
+import 'package:stock_flow/core/database/product_query.dart';
 import 'package:stock_flow/core/database/tables/inventory_transactions.dart';
 import 'package:stock_flow/core/database/tables/sync_queue.dart';
 

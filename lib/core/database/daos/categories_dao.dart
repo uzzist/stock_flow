@@ -19,8 +19,6 @@ class CategoriesDao extends DatabaseAccessor<AppDatabase>
   Future<int> insertCategory(CategoriesCompanion entry) =>
       into(categories).insert(entry);
 
-  /// Inserts the category, or renames the existing one with the same slug.
-  /// Returns its local id.
   Future<int> upsertBySlug({required String slug, required String name}) async {
     final row = await into(categories).insertReturning(
       CategoriesCompanion.insert(slug: slug, name: name),
@@ -35,14 +33,12 @@ class CategoriesDao extends DatabaseAccessor<AppDatabase>
     return row.id;
   }
 
-  /// Returns whether a category with [id] existed.
   Future<bool> updateCategory(int id, CategoriesCompanion changes) async {
     final count = await (update(categories)..where((c) => c.id.equals(id)))
         .write(changes.copyWith(updatedAt: Value(DateTime.now().toUtc())));
     return count > 0;
   }
 
-  /// Products in this category are kept and become uncategorized.
   Future<bool> deleteCategory(int id) async {
     final count = await (delete(
       categories,
