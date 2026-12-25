@@ -4,12 +4,18 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
+import '../../features/products/presentation/pages/product_details_page.dart';
+import '../../features/products/presentation/pages/product_form_page.dart';
+import '../../features/products/presentation/pages/products_page.dart';
 import 'app_routes.dart';
 import 'main_shell_screen.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
   debugLabel: 'root',
 );
+
+int? _idFrom(GoRouterState state) =>
+    int.tryParse(state.pathParameters['id'] ?? '');
 
 final routerProvider = Provider<GoRouter>((ref) {
   // Watch the auth state so the router re-evaluates redirects on state change
@@ -60,7 +66,31 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.products,
                 name: AppRoutes.productsName,
-                builder: (context, state) => const DashboardPlaceholderScreen(),
+                builder: (context, state) => const ProductsPage(),
+                routes: [
+                  GoRoute(
+                    path: AppRoutes.productCreate,
+                    name: AppRoutes.productCreateName,
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => const ProductCreatePage(),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.productDetails,
+                    name: AppRoutes.productDetailsName,
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) =>
+                        ProductDetailsPage(productId: _idFrom(state)),
+                    routes: [
+                      GoRoute(
+                        path: AppRoutes.productEdit,
+                        name: AppRoutes.productEditName,
+                        parentNavigatorKey: _rootNavigatorKey,
+                        builder: (context, state) =>
+                            ProductEditPage(productId: _idFrom(state)),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),

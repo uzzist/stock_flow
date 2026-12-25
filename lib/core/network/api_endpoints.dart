@@ -11,4 +11,5 @@ abstract class ApiEndpoints {
 
   // Products Routes
   static const String products = '/products';
+  static const String productCategories = '/products/categories';
 }

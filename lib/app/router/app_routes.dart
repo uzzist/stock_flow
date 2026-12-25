@@ -19,4 +19,8 @@ abstract class AppRoutes {
   // Sub-routes (Deep routes that push on top of shell)
   static const String productDetails = 'details/:id';
   static const String productDetailsName = 'productDetails';
+  static const String productCreate = 'new';
+  static const String productCreateName = 'productCreate';
+  static const String productEdit = 'edit';
+  static const String productEditName = 'productEdit';
 }
