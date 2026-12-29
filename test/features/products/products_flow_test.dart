@@ -232,6 +232,17 @@ void main() {
     expect(save, findsNothing);
   });
 
+  testWidgets('pages open after visiting both tabs with a button', (
+    tester,
+  ) async {
+    await pumpAt(tester, '/products');
+    await tester.tap(find.text('Inventory'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Record movement'));
+    await tester.pumpAndSettle();
+    expect(find.text('Save movement'), findsOneWidget);
+  });
+
   testWidgets('inventory lists stock movements', (tester) async {
     await pumpAt(tester, '/inventory');
     expect(find.text('Blue box'), findsOneWidget);

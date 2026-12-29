@@ -21,6 +21,7 @@ class InventoryPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Inventory')),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'record_movement',
         onPressed: () => context.pushNamed(AppRoutes.recordMovementName),
         icon: const Icon(Icons.swap_vert),
         label: const Text('Record movement'),

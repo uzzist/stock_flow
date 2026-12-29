@@ -46,6 +46,7 @@ class ProductsPage extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'add_product',
         onPressed: () => context.goNamed(AppRoutes.productCreateName),
         icon: const Icon(Icons.add),
         label: const Text('Add product'),
