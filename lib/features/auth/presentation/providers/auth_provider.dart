@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/network_providers.dart';
+import '../../../../core/storage/session_storage.dart';
 import '../../data/datasources/auth_remote_datasource.dart';
 import '../../data/repositories/auth_repository_impl.dart';
+import '../../domain/auth_failure.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/user_entity.dart';
 
@@ -15,7 +19,10 @@ final authRemoteDatasourceProvider = Provider<AuthRemoteDatasource>((ref) {
 // Repository Provider (Injects Datasource)
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   final remoteDatasource = ref.watch(authRemoteDatasourceProvider);
-  return AuthRepositoryImpl(remoteDatasource);
+  return AuthRepositoryImpl(
+    remoteDatasource,
+    ref.watch(sessionStorageProvider),
+  );
 });
 
 // AsyncNotifier (Injects Repository)
@@ -24,14 +31,29 @@ class AuthNotifier extends AsyncNotifier<UserEntity?> {
 
   @override
   Future<UserEntity?> build() async {
-    return ref.watch(authRepositoryProvider).getCurrentUser();
+    final repository = ref.watch(authRepositoryProvider);
+    final subscription = ref
+        .watch(sessionExpiredProvider)
+        .stream
+        .listen((_) => _expireSession());
+    ref.onDispose(subscription.cancel);
+
+    final user = await repository.getCurrentUser();
+    if (user != null) unawaited(repository.verifySession());
+    return user;
+  }
+
+  void _expireSession() {
+    // Clears the user first, because an error state keeps the previous value.
+    state = const AsyncData(null);
+    state = const AsyncError(SessionExpiredFailure(), StackTrace.empty);
   }
 
   Future<void> login(String username, String password) async {
     state = const AsyncLoading();
 
     state = await AsyncValue.guard(() async {
-      return _repository.login(email: username, password: password);
+      return _repository.login(username: username, password: password);
     });
   }
 

@@ -1,59 +1,47 @@
 import 'package:dio/dio.dart';
 
-import 'api_endpoints.dart';
 import 'api_exception.dart';
-import 'interceptors/logging_interceptor.dart';
 
 class DioClient {
-  late final Dio _dio;
+  final Dio _dio;
 
-  DioClient() {
-    _dio = Dio(
-      BaseOptions(
-        baseUrl: ApiEndpoints.baseUrl,
-        connectTimeout: ApiEndpoints.connectTimeout,
-        receiveTimeout: ApiEndpoints.receiveTimeout,
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-      ),
-    );
-
-    _dio.interceptors.add(LoggingInterceptor());
-  }
+  DioClient(this._dio);
 
   Future<dynamic> get(
     String path, {
     Map<String, dynamic>? queryParameters,
     Options? options,
-  }) async {
-    try {
-      final response = await _dio.get(
-        path,
-        queryParameters: queryParameters,
-        options: options,
-      );
-      return response.data;
-    } on DioException catch (e) {
-      throw ApiException.fromDioError(e);
-    }
-  }
+  }) => _send(
+    () => _dio.get<dynamic>(
+      path,
+      queryParameters: queryParameters,
+      options: options,
+    ),
+  );
 
   Future<dynamic> post(
     String path, {
     dynamic data,
     Map<String, dynamic>? queryParameters,
     Options? options,
-  }) async {
+  }) => _send(
+    () => _dio.post<dynamic>(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+      options: options,
+    ),
+  );
+
+  Future<dynamic> put(String path, {dynamic data, Options? options}) =>
+      _send(() => _dio.put<dynamic>(path, data: data, options: options));
+
+  Future<dynamic> delete(String path, {Options? options}) =>
+      _send(() => _dio.delete<dynamic>(path, options: options));
+
+  Future<dynamic> _send(Future<Response<dynamic>> Function() request) async {
     try {
-      final response = await _dio.post(
-        path,
-        data: data,
-        queryParameters: queryParameters,
-        options: options,
-      );
-      return response.data;
+      return (await request()).data;
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }

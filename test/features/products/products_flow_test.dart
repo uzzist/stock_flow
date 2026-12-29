@@ -23,8 +23,10 @@ class _SignedInAuth implements AuthRepository {
   @override
   Future<UserEntity?> getCurrentUser() async => _user;
   @override
+  Future<void> verifySession() async {}
+  @override
   Future<UserEntity> login({
-    required String email,
+    required String username,
     required String password,
   }) async => _user;
   @override

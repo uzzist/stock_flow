@@ -8,6 +8,8 @@ abstract class ApiEndpoints {
   // Auth Routes
   static const String login = '/auth/login';
   static const String me = '/auth/me';
+  static const String refresh = '/auth/refresh';
+  static const int accessTokenMinutes = 60;
 
   // Products Routes
   static const String products = '/products';

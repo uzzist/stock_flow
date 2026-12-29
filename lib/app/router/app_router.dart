@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../../features/products/presentation/pages/product_details_page.dart';
@@ -19,16 +21,22 @@ int? _idFrom(GoRouterState state) =>
     int.tryParse(state.pathParameters['id'] ?? '');
 
 final routerProvider = Provider<GoRouter>((ref) {
-  // Watch the auth state so the router re-evaluates redirects on state change
-  final authState = ref.watch(authNotifierProvider);
+  final authChanges = ValueNotifier(0);
+  ref.listen(authNotifierProvider, (_, _) => authChanges.value++);
 
-  return GoRouter(
+  final router = GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutes.dashboard,
-    debugLogDiagnostics: true,
+    debugLogDiagnostics: kDebugMode,
+    refreshListenable: authChanges,
     redirect: (BuildContext context, GoRouterState state) {
+      final authState = ref.read(authNotifierProvider);
+      final isRestoringSession = authState.isLoading && !authState.hasValue;
+      if (isRestoringSession) return AppRoutes.splash;
+
       final isAuthenticated = authState.value != null;
       final isLoggingIn = state.matchedLocation == AppRoutes.login;
+      final isOnSplash = state.matchedLocation == AppRoutes.splash;
 
       // Unauthenticated users are redirected to login
       if (!isAuthenticated && !isLoggingIn) {
@@ -36,13 +44,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
 
       // Authenticated users are redirected away from login directly to dashboard
-      if (isAuthenticated && isLoggingIn) {
+      if (isAuthenticated && (isLoggingIn || isOnSplash)) {
         return AppRoutes.dashboard;
       }
 
       return null; // No redirection necessary
     },
     routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) => const SplashPage(),
+      ),
       GoRoute(
         path: AppRoutes.login,
         name: AppRoutes.loginName,
@@ -117,6 +129,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+  ref.onDispose(() {
+    router.dispose();
+    authChanges.dispose();
+  });
+  return router;
 });
 
 // Interactive Authentication Placeholder Screens

@@ -8,6 +8,7 @@ class UserModel {
   final String firstName;
   final String lastName;
   final String token;
+  final String refreshToken;
 
   const UserModel({
     required this.id,
@@ -16,6 +17,7 @@ class UserModel {
     required this.firstName,
     required this.lastName,
     required this.token,
+    required this.refreshToken,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
@@ -26,6 +28,7 @@ class UserModel {
       firstName: json['firstName'] as String? ?? '',
       lastName: json['lastName'] as String? ?? '',
       token: json['accessToken'] as String? ?? json['token'] as String? ?? '',
+      refreshToken: json['refreshToken'] as String? ?? '',
     );
   }
 
@@ -36,11 +39,13 @@ class UserModel {
     'firstName': firstName,
     'lastName': lastName,
     'accessToken': token,
+    'refreshToken': refreshToken,
   };
 }
 
 abstract class AuthRemoteDatasource {
   Future<UserModel> login(String username, String password);
+  Future<UserModel> getCurrentUser();
 }
 
 class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
@@ -52,9 +57,19 @@ class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
   Future<UserModel> login(String username, String password) async {
     final response = await _dioClient.post(
       ApiEndpoints.login,
-      data: {'username': username, 'password': password, 'expiresInMins': 60},
+      data: {
+        'username': username,
+        'password': password,
+        'expiresInMins': ApiEndpoints.accessTokenMinutes,
+      },
     );
 
+    return UserModel.fromJson(response as Map<String, dynamic>);
+  }
+
+  @override
+  Future<UserModel> getCurrentUser() async {
+    final response = await _dioClient.get(ApiEndpoints.me);
     return UserModel.fromJson(response as Map<String, dynamic>);
   }
 }
