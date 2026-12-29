@@ -1,7 +1,10 @@
 abstract final class Money {
   static final RegExp _pattern = RegExp(r'^(\d{1,9})(?:\.(\d{1,2}))?$');
 
-  static String format(int minorUnits) => '\$${toInput(minorUnits)}';
+  static final RegExp _thousands = RegExp(r'\B(?=(\d{3})+\.)');
+
+  static String format(int minorUnits) =>
+      '\$${toInput(minorUnits).replaceAll(_thousands, ',')}';
 
   static String toInput(int minorUnits) {
     final cents = (minorUnits % 100).toString().padLeft(2, '0');

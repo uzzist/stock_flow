@@ -5,12 +5,12 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/database/product_query.dart';
-import '../../../../core/utils/context_extensions.dart';
 import '../../../../core/widgets/message_view.dart';
 import '../../domain/entities/product_entity.dart';
 import '../providers/product_providers.dart';
 import '../widgets/product_card.dart';
 import '../widgets/product_filter_bar.dart';
+import '../widgets/product_sync_status.dart';
 
 class ProductsPage extends ConsumerWidget {
   const ProductsPage({super.key});
@@ -56,7 +56,7 @@ class ProductsPage extends ConsumerWidget {
           child: const Column(
             children: [
               ProductFilterBar(),
-              _SyncStatus(),
+              ProductSyncStatus(),
               Expanded(child: _ProductList()),
             ],
           ),
@@ -72,32 +72,6 @@ class ProductsPage extends ConsumerWidget {
     ProductSort.stock => 'Stock: low to high',
     ProductSort.newest => 'Newest first',
   };
-}
-
-class _SyncStatus extends ConsumerWidget {
-  const _SyncStatus();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final sync = ref.watch(productSyncProvider);
-    if (sync.isLoading) return const LinearProgressIndicator();
-    if (!sync.hasError) return const SizedBox.shrink();
-    return Padding(
-      padding: AppSpacing.paddingHorizontalMd,
-      child: Row(
-        children: [
-          Icon(Icons.cloud_off_outlined, color: context.semanticColors.warning),
-          const SizedBox(width: AppSpacing.xs),
-          Expanded(
-            child: Text(
-              'Showing saved products. ${sync.error}',
-              style: context.textTheme.bodySmall,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _ProductList extends ConsumerWidget {

@@ -5,6 +5,7 @@ void main() {
   test('formats minor units', () {
     expect(Money.format(1999), r'$19.99');
     expect(Money.format(5), r'$0.05');
+    expect(Money.format(123456789), r'$1,234,567.89');
   });
 
   test('parses valid prices exactly and rejects the rest', () {

@@ -6,6 +6,7 @@ import 'package:stock_flow/app/router/app_router.dart';
 import 'package:stock_flow/features/auth/domain/repositories/auth_repository.dart';
 import 'package:stock_flow/features/auth/domain/user_entity.dart';
 import 'package:stock_flow/features/auth/presentation/providers/auth_provider.dart';
+import 'package:stock_flow/features/dashboard/presentation/widgets/kpi_card.dart';
 import 'package:stock_flow/features/products/domain/entities/category_entity.dart';
 import 'package:stock_flow/features/products/domain/entities/product_draft.dart';
 import 'package:stock_flow/features/products/domain/entities/product_entity.dart';
@@ -13,6 +14,8 @@ import 'package:stock_flow/features/products/domain/entities/product_filter.dart
 import 'package:stock_flow/features/products/domain/product_failure.dart';
 import 'package:stock_flow/features/products/domain/repositories/product_repository.dart';
 import 'package:stock_flow/features/products/presentation/providers/product_providers.dart';
+import 'package:stock_flow/features/suppliers/domain/entities/supplier_entity.dart';
+import 'package:stock_flow/features/suppliers/presentation/providers/supplier_providers.dart';
 
 class _SignedInAuth implements AuthRepository {
   static const _user = UserEntity(id: '1', email: 'a@b.co', name: 'Test');
@@ -85,6 +88,9 @@ void main() {
       overrides: [
         authRepositoryProvider.overrideWithValue(_SignedInAuth()),
         productRepositoryProvider.overrideWithValue(products),
+        suppliersProvider.overrideWith(
+          (ref) => Stream.value(const <SupplierEntity>[]),
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -112,6 +118,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Blue box'), findsOneWidget);
     expect(find.text('zzz'), findsNothing);
+  });
+
+  testWidgets('a dashboard card opens the filtered products', (tester) async {
+    await pumpAt(tester, '/dashboard');
+    expect(find.text('Welcome back, Test'), findsOneWidget);
+    expect(find.text(r'$59.97'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(KpiCard, 'Low stock'));
+    await tester.pumpAndSettle();
+    final chip = tester.widget<FilterChip>(
+      find.widgetWithText(FilterChip, 'Low stock'),
+    );
+    expect(chip.selected, isTrue);
   });
 
   testWidgets('a failed refresh still shows cached products', (tester) async {

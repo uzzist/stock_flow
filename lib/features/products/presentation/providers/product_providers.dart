@@ -43,6 +43,11 @@ final productsProvider = StreamProvider.autoDispose<List<ProductEntity>>(
       .watchProducts(ref.watch(productFilterProvider)),
 );
 
+final allProductsProvider = StreamProvider.autoDispose<List<ProductEntity>>(
+  (ref) =>
+      ref.watch(productRepositoryProvider).watchProducts(const ProductFilter()),
+);
+
 final productProvider = StreamProvider.autoDispose.family<ProductEntity?, int>(
   (ref, id) => ref.watch(productRepositoryProvider).watchProduct(id),
 );
