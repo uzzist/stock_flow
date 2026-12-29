@@ -3,10 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stock_flow/app/app.dart';
 import 'package:stock_flow/app/router/app_router.dart';
+import 'package:stock_flow/core/database/stock_movement_type.dart';
 import 'package:stock_flow/features/auth/domain/repositories/auth_repository.dart';
 import 'package:stock_flow/features/auth/domain/user_entity.dart';
+import 'package:stock_flow/features/auth/presentation/pages/login_page.dart';
 import 'package:stock_flow/features/auth/presentation/providers/auth_provider.dart';
 import 'package:stock_flow/features/dashboard/presentation/widgets/kpi_card.dart';
+import 'package:stock_flow/features/inventory/domain/entities/stock_movement.dart';
+import 'package:stock_flow/features/inventory/domain/repositories/inventory_repository.dart';
+import 'package:stock_flow/features/inventory/presentation/providers/inventory_providers.dart';
 import 'package:stock_flow/features/products/domain/entities/category_entity.dart';
 import 'package:stock_flow/features/products/domain/entities/product_draft.dart';
 import 'package:stock_flow/features/products/domain/entities/product_entity.dart';
@@ -16,6 +21,8 @@ import 'package:stock_flow/features/products/domain/repositories/product_reposit
 import 'package:stock_flow/features/products/presentation/providers/product_providers.dart';
 import 'package:stock_flow/features/suppliers/domain/entities/supplier_entity.dart';
 import 'package:stock_flow/features/suppliers/presentation/providers/supplier_providers.dart';
+
+import '../../helpers/fake_sync.dart';
 
 class _SignedInAuth implements AuthRepository {
   static const _user = UserEntity(id: '1', email: 'a@b.co', name: 'Test');
@@ -79,15 +86,49 @@ class _FakeProducts implements ProductRepository {
   Future<void> delete(int id) async => deleted.add(id);
 }
 
+class _FakeInventory implements InventoryRepository {
+  final recorded = <(StockMovementType, int)>[];
+
+  @override
+  Stream<List<StockMovement>> watchMovements({
+    int? productId,
+    StockMovementType? type,
+  }) => Stream.value([
+    StockMovement(
+      id: 1,
+      productId: 1,
+      productName: 'Blue box',
+      type: StockMovementType.receive,
+      quantityDelta: 3,
+      stockAfter: 3,
+      createdAt: DateTime.utc(2026, 1, 1),
+    ),
+  ]);
+
+  @override
+  Future<void> record({
+    required int productId,
+    required StockMovementType type,
+    required int quantityDelta,
+    String? note,
+  }) async => recorded.add((type, quantityDelta));
+}
+
 void main() {
   late _FakeProducts products;
+  late _FakeInventory inventory;
 
-  setUp(() => products = _FakeProducts());
+  setUp(() {
+    products = _FakeProducts();
+    inventory = _FakeInventory();
+  });
 
   Future<void> pumpAt(WidgetTester tester, String location) async {
     final container = ProviderContainer(
       retry: (_, _) => null,
       overrides: [
+        ...fakeSyncOverrides,
+        inventoryRepositoryProvider.overrideWithValue(inventory),
         authRepositoryProvider.overrideWithValue(_SignedInAuth()),
         productRepositoryProvider.overrideWithValue(products),
         suppliersProvider.overrideWith(
@@ -189,6 +230,41 @@ void main() {
     expect(products.created.single.openingStock, 12);
     expect(find.text('Add product'), findsOneWidget);
     expect(save, findsNothing);
+  });
+
+  testWidgets('inventory lists stock movements', (tester) async {
+    await pumpAt(tester, '/inventory');
+    expect(find.text('Blue box'), findsOneWidget);
+    expect(find.text('+3'), findsOneWidget);
+  });
+
+  testWidgets('stock movements are validated and recorded', (tester) async {
+    await pumpAt(tester, '/inventory/record?productId=1');
+
+    final quantity = find.widgetWithText(TextFormField, 'Quantity');
+    await tester.tap(find.text('Issue'));
+    await tester.enterText(quantity, '4');
+    await tester.tap(find.text('Save movement'));
+    await tester.pumpAndSettle();
+    expect(find.text('Only 3 on hand'), findsOneWidget);
+
+    await tester.tap(find.text('Adjustment'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Counted quantity'),
+      '1',
+    );
+    await tester.tap(find.text('Save movement'));
+    await tester.pumpAndSettle();
+    expect(inventory.recorded, [(StockMovementType.adjustment, -2)]);
+  });
+
+  testWidgets('signing out from the profile returns to login', (tester) async {
+    await pumpAt(tester, '/profile');
+    expect(find.text('Everything is synced'), findsOneWidget);
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginPage), findsOneWidget);
   });
 
   for (final location in ['details/99', 'details/abc/edit']) {

@@ -43,11 +43,19 @@ class ProductLocalDatasource {
     final unsynced = await _db.productsDao.getRemoteIds(
       await _db.syncQueueDao.getUnsyncedIds(SyncEntityType.product),
     );
+    final versions = await _db.productsDao.getRemoteVersions();
+    bool isNewer(ProductModel product) {
+      final known = versions[product.id];
+      final updatedAt = product.meta?.updatedAt;
+      return known == null || updatedAt == null || updatedAt.isAfter(known);
+    }
+
     await _db.productsDao.upsertRemote([
       for (final product in products)
-        if (!unsynced.contains(product.id))
+        if (!unsynced.contains(product.id) && isNewer(product))
           ProductsCompanion.insert(
             remoteId: Value(product.id),
+            remoteUpdatedAt: Value(product.meta?.updatedAt?.toUtc()),
             sku: product.sku,
             name: product.title,
             description: Value(product.description),
@@ -75,7 +83,7 @@ class ProductLocalDatasource {
       ),
     );
     await _enqueue(id, SyncOperation.create, {
-      ..._payload(draft),
+      ...await _payload(draft),
       'stock': draft.openingStock,
     });
     return id;
@@ -96,7 +104,7 @@ class ProductLocalDatasource {
       ),
     );
     if (!updated) throw const ProductMissingFailure();
-    await _enqueue(id, SyncOperation.update, _payload(draft));
+    await _enqueue(id, SyncOperation.update, await _payload(draft));
   });
 
   Future<void> delete(int id) => _db.transaction(() async {
@@ -123,13 +131,13 @@ class ProductLocalDatasource {
     payload: jsonEncode(payload),
   );
 
-  Map<String, Object?> _payload(ProductDraft draft) => {
+  Future<Map<String, Object?>> _payload(ProductDraft draft) async => {
     'title': draft.name,
     'sku': draft.sku,
     'description': draft.description,
     'price': draft.priceMinor / 100,
-    // Local id; must be mapped to the server slug when syncing.
-    'categoryId': draft.categoryId,
+    if (draft.categoryId case final id?)
+      'category': (await _db.categoriesDao.getById(id))?.slug,
     'reorderLevel': draft.reorderLevel,
     'barcode': draft.barcode,
   };

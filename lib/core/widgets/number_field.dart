@@ -1,0 +1,41 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+class NumberField extends StatelessWidget {
+  static const int _maxDigits = 9;
+
+  final TextEditingController controller;
+  final String label;
+  final String? helperText;
+  final bool enabled;
+  final FormFieldValidator<int>? validator;
+
+  const NumberField({
+    required this.controller,
+    required this.label,
+    this.helperText,
+    this.enabled = true,
+    this.validator,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      enabled: enabled,
+      textInputAction: TextInputAction.next,
+      keyboardType: TextInputType.number,
+      inputFormatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(_maxDigits),
+      ],
+      decoration: InputDecoration(labelText: label, helperText: helperText),
+      validator: (value) {
+        final number = int.tryParse(value ?? '');
+        if (number == null) return 'Enter a whole number';
+        return validator?.call(number);
+      },
+    );
+  }
+}

@@ -5,12 +5,30 @@ import '../tables/sync_queue.dart';
 
 part 'sync_queue_dao.g.dart';
 
+class SyncCounts {
+  final int waiting;
+  final int failed;
+
+  const SyncCounts(this.waiting, this.failed);
+
+  int get total => waiting + failed;
+}
+
 @DriftAccessor(tables: [SyncQueue])
 class SyncQueueDao extends DatabaseAccessor<AppDatabase>
     with _$SyncQueueDaoMixin {
   SyncQueueDao(super.db);
 
-  Stream<int> watchUnsyncedCount() => syncQueue.count().watchSingle();
+  Stream<SyncCounts> watchCounts() {
+    final failed = syncQueue.id.count(
+      filter: syncQueue.status.equalsValue(SyncStatus.failed),
+    );
+    final total = syncQueue.id.count();
+    return (selectOnly(syncQueue)..addColumns([failed, total])).map((row) {
+      final failedCount = row.read(failed)!;
+      return SyncCounts(row.read(total)! - failedCount, failedCount);
+    }).watchSingle();
+  }
 
   Future<int> enqueue({
     required SyncEntityType entityType,
@@ -60,9 +78,24 @@ class SyncQueueDao extends DatabaseAccessor<AppDatabase>
   Future<void> complete(int id) =>
       (delete(syncQueue)..where((e) => e.id.equals(id))).go();
 
-  // Also recovers entries interrupted by an app restart.
-  Future<int> requeueUnfinished() =>
-      (update(syncQueue)
-            ..where((e) => e.status.equalsValue(SyncStatus.pending).not()))
-          .write(const SyncQueueCompanion(status: Value(SyncStatus.pending)));
+  Future<List<SyncQueueRow>> getFailed() => (select(
+    syncQueue,
+  )..where((e) => e.status.equalsValue(SyncStatus.failed))).get();
+
+  Future<void> markPending(int id, String error) =>
+      (update(syncQueue)..where((e) => e.id.equals(id))).write(
+        SyncQueueCompanion(
+          status: const Value(SyncStatus.pending),
+          lastError: Value(error),
+        ),
+      );
+
+  Future<void> requeueInterrupted() => _requeue(SyncStatus.inProgress);
+
+  Future<void> retryFailed() => _requeue(SyncStatus.failed);
+
+  Future<void> _requeue(SyncStatus status) =>
+      (update(syncQueue)..where((e) => e.status.equalsValue(status))).write(
+        const SyncQueueCompanion(status: Value(SyncStatus.pending)),
+      );
 }

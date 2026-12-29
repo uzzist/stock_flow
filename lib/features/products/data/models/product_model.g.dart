@@ -35,7 +35,15 @@ Map<String, dynamic> _$ProductModelToJson(_ProductModel instance) =>
     };
 
 _ProductMetaModel _$ProductMetaModelFromJson(Map<String, dynamic> json) =>
-    _ProductMetaModel(barcode: json['barcode'] as String?);
+    _ProductMetaModel(
+      barcode: json['barcode'] as String?,
+      updatedAt: json['updatedAt'] == null
+          ? null
+          : DateTime.parse(json['updatedAt'] as String),
+    );
 
 Map<String, dynamic> _$ProductMetaModelToJson(_ProductMetaModel instance) =>
-    <String, dynamic>{'barcode': instance.barcode};
+    <String, dynamic>{
+      'barcode': instance.barcode,
+      'updatedAt': instance.updatedAt?.toIso8601String(),
+    };

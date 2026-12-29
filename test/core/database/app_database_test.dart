@@ -6,7 +6,7 @@ import 'package:stock_flow/core/database/app_database.dart';
 import 'package:stock_flow/core/database/database_exceptions.dart';
 import 'package:stock_flow/core/database/database_providers.dart';
 import 'package:stock_flow/core/database/product_query.dart';
-import 'package:stock_flow/core/database/tables/inventory_transactions.dart';
+import 'package:stock_flow/core/database/stock_movement_type.dart';
 import 'package:stock_flow/core/database/tables/sync_queue.dart';
 
 void main() {
@@ -198,8 +198,8 @@ void main() {
       );
 
       expect((await db.productsDao.getById(id))?.stockQuantity, 6);
-      final ledger = await dao.watchForProduct(id).first;
-      expect([for (final t in ledger) t.stockAfter], [6, 10]);
+      final ledger = await dao.watchMovements(productId: id).first;
+      expect([for (final t in ledger) t.movement.stockAfter], [6, 10]);
     });
 
     test('a rejected movement changes nothing', () async {
@@ -232,7 +232,7 @@ void main() {
       );
 
       expect((await db.productsDao.getById(id))?.stockQuantity, 3);
-      expect(await dao.watchRecent().first, isEmpty);
+      expect(await dao.watchMovements().first, isEmpty);
     });
 
     test('entries cannot be edited or deleted', () async {
@@ -272,7 +272,7 @@ void main() {
     await dao.markFailed(first, 'offline');
     expect([for (final e in await dao.getPending()) e.id], [second]);
 
-    expect(await dao.requeueUnfinished(), 1);
+    await dao.retryFailed();
     final retried = (await dao.getPending()).first;
     expect(retried.id, first);
     expect(retried.attempts, 1);
@@ -280,7 +280,7 @@ void main() {
     expect(retried.lastAttemptAt?.isUtc, isTrue);
 
     await dao.complete(first);
-    expect(await dao.watchUnsyncedCount().first, 1);
+    expect((await dao.watchCounts().first).total, 1);
   });
 
   test('DAO providers use the overridden database', () {

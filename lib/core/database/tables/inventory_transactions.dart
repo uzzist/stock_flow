@@ -1,8 +1,7 @@
 import 'package:drift/drift.dart';
 
+import '../stock_movement_type.dart';
 import 'products.dart';
-
-enum StockMovementType { receive, issue, adjustment }
 
 @DataClassName('InventoryTransactionRow')
 @TableIndex(name: 'inventory_transactions_product', columns: {#productId, #id})

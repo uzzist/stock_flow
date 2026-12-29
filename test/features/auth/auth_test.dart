@@ -11,6 +11,7 @@ import 'package:stock_flow/features/auth/domain/auth_failure.dart';
 import 'package:stock_flow/features/auth/presentation/pages/login_page.dart';
 import 'package:stock_flow/features/auth/presentation/providers/auth_provider.dart';
 
+import '../../helpers/fake_sync.dart';
 import '../../helpers/fake_session_storage.dart';
 
 class _FakeRemote implements AuthRemoteDatasource {
@@ -48,6 +49,7 @@ void main() {
     final container = ProviderContainer(
       retry: (_, _) => null,
       overrides: [
+        ...fakeSyncOverrides,
         sessionStorageProvider.overrideWithValue(storage),
         authRemoteDatasourceProvider.overrideWithValue(remote),
       ],

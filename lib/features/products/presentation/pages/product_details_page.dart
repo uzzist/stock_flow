@@ -7,6 +7,9 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/message_view.dart';
+import '../../../inventory/domain/entities/stock_movement.dart';
+import '../../../inventory/presentation/providers/inventory_providers.dart';
+import '../../../inventory/presentation/widgets/movement_tile.dart';
 import '../../domain/entities/category_entity.dart';
 import '../../domain/entities/product_entity.dart';
 import '../providers/product_providers.dart';
@@ -126,6 +129,10 @@ class _ProductDetails extends ConsumerWidget {
         .where((c) => c.id == product.categoryId)
         .firstOrNull;
 
+    final movements =
+        ref.watch(productMovementsProvider(product.id)).value ??
+        const <StockMovement>[];
+
     return SafeArea(
       child: SingleChildScrollView(
         padding: AppSpacing.paddingMd,
@@ -170,6 +177,25 @@ class _ProductDetails extends ConsumerWidget {
                 ),
                 if (product.barcode case final barcode?)
                   _DetailRow(label: 'Barcode', value: barcode),
+                const SizedBox(height: AppSpacing.md),
+                OutlinedButton.icon(
+                  onPressed: () => context.pushNamed(
+                    AppRoutes.recordMovementName,
+                    queryParameters: {'productId': '${product.id}'},
+                  ),
+                  icon: const Icon(Icons.swap_vert),
+                  label: const Text('Record movement'),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Text('Stock history', style: context.textTheme.titleMedium),
+                const SizedBox(height: AppSpacing.xs),
+                if (movements.isEmpty)
+                  Text(
+                    'No movements recorded yet.',
+                    style: context.textTheme.bodyMedium,
+                  ),
+                for (final movement in movements)
+                  MovementTile(movement: movement, showProduct: false),
               ],
             ),
           ),

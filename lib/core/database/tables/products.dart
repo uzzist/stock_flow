@@ -15,6 +15,7 @@ class Products extends Table with Timestamps {
   IntColumn get id => integer().autoIncrement()();
 
   IntColumn get remoteId => integer().nullable().unique()();
+  DateTimeColumn get remoteUpdatedAt => dateTime().nullable()();
   TextColumn get sku => text().withLength(min: 1)();
   TextColumn get name => text().withLength(min: 1)();
   TextColumn get description => text().withDefault(const Constant(''))();

@@ -16,6 +16,9 @@ class CategoriesDao extends DatabaseAccessor<AppDatabase>
   Future<CategoryRow?> getBySlug(String slug) =>
       (select(categories)..where((c) => c.slug.equals(slug))).getSingleOrNull();
 
+  Future<CategoryRow?> getById(int id) =>
+      (select(categories)..where((c) => c.id.equals(id))).getSingleOrNull();
+
   Future<int> insertCategory(CategoriesCompanion entry) =>
       into(categories).insert(entry);
 

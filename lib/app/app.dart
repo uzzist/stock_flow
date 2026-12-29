@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../features/sync/presentation/providers/sync_providers.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
 
@@ -9,6 +10,8 @@ class StockFlowApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Keeps background sync alive for as long as the app is open.
+    ref.listen(syncControllerProvider, (_, _) {});
     final router = ref.watch(routerProvider);
 
     return MaterialApp.router(

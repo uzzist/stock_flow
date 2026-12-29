@@ -2,27 +2,51 @@ import 'package:drift/drift.dart';
 
 import '../app_database.dart';
 import '../database_exceptions.dart';
+import '../stock_movement_type.dart';
 import '../tables/inventory_transactions.dart';
 import '../tables/products.dart';
 
 part 'inventory_transactions_dao.g.dart';
+
+typedef MovementWithProduct = ({
+  InventoryTransactionRow movement,
+  String productName,
+});
 
 @DriftAccessor(tables: [InventoryTransactions, Products])
 class InventoryTransactionsDao extends DatabaseAccessor<AppDatabase>
     with _$InventoryTransactionsDaoMixin {
   InventoryTransactionsDao(super.db);
 
-  Stream<List<InventoryTransactionRow>> watchRecent({int limit = 50}) =>
-      (select(inventoryTransactions)
-            ..orderBy([(t) => OrderingTerm.desc(t.id)])
-            ..limit(limit))
-          .watch();
-
-  Stream<List<InventoryTransactionRow>> watchForProduct(int productId) =>
-      (select(inventoryTransactions)
-            ..where((t) => t.productId.equals(productId))
-            ..orderBy([(t) => OrderingTerm.desc(t.id)]))
-          .watch();
+  Stream<List<MovementWithProduct>> watchMovements({
+    int? productId,
+    StockMovementType? type,
+    int limit = 100,
+  }) {
+    final query =
+        select(inventoryTransactions).join([
+            innerJoin(
+              products,
+              products.id.equalsExp(inventoryTransactions.productId),
+            ),
+          ])
+          ..orderBy([OrderingTerm.desc(inventoryTransactions.id)])
+          ..limit(limit);
+    if (productId != null) {
+      query.where(inventoryTransactions.productId.equals(productId));
+    }
+    if (type != null) {
+      query.where(inventoryTransactions.type.equalsValue(type));
+    }
+    return query
+        .map(
+          (row) => (
+            movement: row.readTable(inventoryTransactions),
+            productName: row.readTable(products).name,
+          ),
+        )
+        .watch();
+  }
 
   Future<InventoryTransactionRow> recordMovement({
     required int productId,

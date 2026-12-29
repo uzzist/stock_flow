@@ -852,6 +852,18 @@ class $ProductsTable extends Products
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
+  static const VerificationMeta _remoteUpdatedAtMeta = const VerificationMeta(
+    'remoteUpdatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> remoteUpdatedAt =
+      GeneratedColumn<DateTime>(
+        'remote_updated_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _skuMeta = const VerificationMeta('sku');
   @override
   late final GeneratedColumn<String> sku = GeneratedColumn<String>(
@@ -986,6 +998,7 @@ class $ProductsTable extends Products
     updatedAt,
     id,
     remoteId,
+    remoteUpdatedAt,
     sku,
     name,
     description,
@@ -1029,6 +1042,15 @@ class $ProductsTable extends Products
       context.handle(
         _remoteIdMeta,
         remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('remote_updated_at')) {
+      context.handle(
+        _remoteUpdatedAtMeta,
+        remoteUpdatedAt.isAcceptableOrUnknown(
+          data['remote_updated_at']!,
+          _remoteUpdatedAtMeta,
+        ),
       );
     }
     if (data.containsKey('sku')) {
@@ -1140,6 +1162,10 @@ class $ProductsTable extends Products
         DriftSqlType.int,
         data['${effectivePrefix}remote_id'],
       ),
+      remoteUpdatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}remote_updated_at'],
+      ),
       sku: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}sku'],
@@ -1201,6 +1227,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
   final DateTime updatedAt;
   final int id;
   final int? remoteId;
+  final DateTime? remoteUpdatedAt;
   final String sku;
   final String name;
   final String description;
@@ -1217,6 +1244,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     required this.updatedAt,
     required this.id,
     this.remoteId,
+    this.remoteUpdatedAt,
     required this.sku,
     required this.name,
     required this.description,
@@ -1237,6 +1265,9 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     map['id'] = Variable<int>(id);
     if (!nullToAbsent || remoteId != null) {
       map['remote_id'] = Variable<int>(remoteId);
+    }
+    if (!nullToAbsent || remoteUpdatedAt != null) {
+      map['remote_updated_at'] = Variable<DateTime>(remoteUpdatedAt);
     }
     map['sku'] = Variable<String>(sku);
     map['name'] = Variable<String>(name);
@@ -1270,6 +1301,9 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       remoteId: remoteId == null && nullToAbsent
           ? const Value.absent()
           : Value(remoteId),
+      remoteUpdatedAt: remoteUpdatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteUpdatedAt),
       sku: Value(sku),
       name: Value(name),
       description: Value(description),
@@ -1304,6 +1338,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       id: serializer.fromJson<int>(json['id']),
       remoteId: serializer.fromJson<int?>(json['remoteId']),
+      remoteUpdatedAt: serializer.fromJson<DateTime?>(json['remoteUpdatedAt']),
       sku: serializer.fromJson<String>(json['sku']),
       name: serializer.fromJson<String>(json['name']),
       description: serializer.fromJson<String>(json['description']),
@@ -1325,6 +1360,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'id': serializer.toJson<int>(id),
       'remoteId': serializer.toJson<int?>(remoteId),
+      'remoteUpdatedAt': serializer.toJson<DateTime?>(remoteUpdatedAt),
       'sku': serializer.toJson<String>(sku),
       'name': serializer.toJson<String>(name),
       'description': serializer.toJson<String>(description),
@@ -1344,6 +1380,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     DateTime? updatedAt,
     int? id,
     Value<int?> remoteId = const Value.absent(),
+    Value<DateTime?> remoteUpdatedAt = const Value.absent(),
     String? sku,
     String? name,
     String? description,
@@ -1360,6 +1397,9 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     updatedAt: updatedAt ?? this.updatedAt,
     id: id ?? this.id,
     remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    remoteUpdatedAt: remoteUpdatedAt.present
+        ? remoteUpdatedAt.value
+        : this.remoteUpdatedAt,
     sku: sku ?? this.sku,
     name: name ?? this.name,
     description: description ?? this.description,
@@ -1378,6 +1418,9 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       id: data.id.present ? data.id.value : this.id,
       remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      remoteUpdatedAt: data.remoteUpdatedAt.present
+          ? data.remoteUpdatedAt.value
+          : this.remoteUpdatedAt,
       sku: data.sku.present ? data.sku.value : this.sku,
       name: data.name.present ? data.name.value : this.name,
       description: data.description.present
@@ -1413,6 +1456,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
           ..write('updatedAt: $updatedAt, ')
           ..write('id: $id, ')
           ..write('remoteId: $remoteId, ')
+          ..write('remoteUpdatedAt: $remoteUpdatedAt, ')
           ..write('sku: $sku, ')
           ..write('name: $name, ')
           ..write('description: $description, ')
@@ -1434,6 +1478,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
     updatedAt,
     id,
     remoteId,
+    remoteUpdatedAt,
     sku,
     name,
     description,
@@ -1454,6 +1499,7 @@ class ProductRow extends DataClass implements Insertable<ProductRow> {
           other.updatedAt == this.updatedAt &&
           other.id == this.id &&
           other.remoteId == this.remoteId &&
+          other.remoteUpdatedAt == this.remoteUpdatedAt &&
           other.sku == this.sku &&
           other.name == this.name &&
           other.description == this.description &&
@@ -1472,6 +1518,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
   final Value<DateTime> updatedAt;
   final Value<int> id;
   final Value<int?> remoteId;
+  final Value<DateTime?> remoteUpdatedAt;
   final Value<String> sku;
   final Value<String> name;
   final Value<String> description;
@@ -1488,6 +1535,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     this.updatedAt = const Value.absent(),
     this.id = const Value.absent(),
     this.remoteId = const Value.absent(),
+    this.remoteUpdatedAt = const Value.absent(),
     this.sku = const Value.absent(),
     this.name = const Value.absent(),
     this.description = const Value.absent(),
@@ -1505,6 +1553,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     this.updatedAt = const Value.absent(),
     this.id = const Value.absent(),
     this.remoteId = const Value.absent(),
+    this.remoteUpdatedAt = const Value.absent(),
     required String sku,
     required String name,
     this.description = const Value.absent(),
@@ -1524,6 +1573,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     Expression<DateTime>? updatedAt,
     Expression<int>? id,
     Expression<int>? remoteId,
+    Expression<DateTime>? remoteUpdatedAt,
     Expression<String>? sku,
     Expression<String>? name,
     Expression<String>? description,
@@ -1541,6 +1591,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
       if (updatedAt != null) 'updated_at': updatedAt,
       if (id != null) 'id': id,
       if (remoteId != null) 'remote_id': remoteId,
+      if (remoteUpdatedAt != null) 'remote_updated_at': remoteUpdatedAt,
       if (sku != null) 'sku': sku,
       if (name != null) 'name': name,
       if (description != null) 'description': description,
@@ -1560,6 +1611,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     Value<DateTime>? updatedAt,
     Value<int>? id,
     Value<int?>? remoteId,
+    Value<DateTime?>? remoteUpdatedAt,
     Value<String>? sku,
     Value<String>? name,
     Value<String>? description,
@@ -1577,6 +1629,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
       updatedAt: updatedAt ?? this.updatedAt,
       id: id ?? this.id,
       remoteId: remoteId ?? this.remoteId,
+      remoteUpdatedAt: remoteUpdatedAt ?? this.remoteUpdatedAt,
       sku: sku ?? this.sku,
       name: name ?? this.name,
       description: description ?? this.description,
@@ -1605,6 +1658,9 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
     }
     if (remoteId.present) {
       map['remote_id'] = Variable<int>(remoteId.value);
+    }
+    if (remoteUpdatedAt.present) {
+      map['remote_updated_at'] = Variable<DateTime>(remoteUpdatedAt.value);
     }
     if (sku.present) {
       map['sku'] = Variable<String>(sku.value);
@@ -1649,6 +1705,7 @@ class ProductsCompanion extends UpdateCompanion<ProductRow> {
           ..write('updatedAt: $updatedAt, ')
           ..write('id: $id, ')
           ..write('remoteId: $remoteId, ')
+          ..write('remoteUpdatedAt: $remoteUpdatedAt, ')
           ..write('sku: $sku, ')
           ..write('name: $name, ')
           ..write('description: $description, ')
@@ -3491,6 +3548,7 @@ typedef $$ProductsTableCreateCompanionBuilder = ProductsCompanion Function({
   Value<DateTime> updatedAt,
   Value<int> id,
   Value<int?> remoteId,
+  Value<DateTime?> remoteUpdatedAt,
   required String sku,
   required String name,
   Value<String> description,
@@ -3508,6 +3566,7 @@ typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
   Value<DateTime> updatedAt,
   Value<int> id,
   Value<int?> remoteId,
+  Value<DateTime?> remoteUpdatedAt,
   Value<String> sku,
   Value<String> name,
   Value<String> description,
@@ -3611,6 +3670,11 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<int> get remoteId => $composableBuilder(
     column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get remoteUpdatedAt => $composableBuilder(
+    column: $table.remoteUpdatedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3761,6 +3825,11 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get remoteUpdatedAt => $composableBuilder(
+    column: $table.remoteUpdatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get sku => $composableBuilder(
     column: $table.sku,
     builder: (column) => ColumnOrderings(column),
@@ -3873,6 +3942,11 @@ class $$ProductsTableAnnotationComposer
 
   GeneratedColumn<int> get remoteId =>
       $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get remoteUpdatedAt => $composableBuilder(
+    column: $table.remoteUpdatedAt,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get sku =>
       $composableBuilder(column: $table.sku, builder: (column) => column);
@@ -4020,6 +4094,7 @@ class $$ProductsTableTableManager
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> id = const Value.absent(),
                 Value<int?> remoteId = const Value.absent(),
+                Value<DateTime?> remoteUpdatedAt = const Value.absent(),
                 Value<String> sku = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String> description = const Value.absent(),
@@ -4036,6 +4111,7 @@ class $$ProductsTableTableManager
                 updatedAt: updatedAt,
                 id: id,
                 remoteId: remoteId,
+                remoteUpdatedAt: remoteUpdatedAt,
                 sku: sku,
                 name: name,
                 description: description,
@@ -4054,6 +4130,7 @@ class $$ProductsTableTableManager
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> id = const Value.absent(),
                 Value<int?> remoteId = const Value.absent(),
+                Value<DateTime?> remoteUpdatedAt = const Value.absent(),
                 required String sku,
                 required String name,
                 Value<String> description = const Value.absent(),
@@ -4070,6 +4147,7 @@ class $$ProductsTableTableManager
                 updatedAt: updatedAt,
                 id: id,
                 remoteId: remoteId,
+                remoteUpdatedAt: remoteUpdatedAt,
                 sku: sku,
                 name: name,
                 description: description,

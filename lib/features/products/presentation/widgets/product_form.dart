@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../core/utils/money.dart';
+import '../../../../core/widgets/number_field.dart';
 import '../../domain/entities/category_entity.dart';
 import '../../domain/entities/product_draft.dart';
 import '../../domain/entities/product_entity.dart';
@@ -85,9 +85,6 @@ class _ProductFormState extends ConsumerState<ProductForm> {
   static String? _required(String? value) =>
       (value ?? '').trim().isEmpty ? 'This field is required' : null;
 
-  static String? _wholeNumber(String? value) =>
-      int.tryParse(value ?? '') == null ? 'Enter a whole number' : null;
-
   @override
   Widget build(BuildContext context) {
     final editor = ref.watch(productEditorProvider);
@@ -161,20 +158,18 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                   ),
                   gap,
                   if (widget.product == null) ...[
-                    _NumberField(
+                    NumberField(
                       controller: _openingStock,
                       label: 'Opening stock',
                       enabled: !isSaving,
-                      validator: _wholeNumber,
                     ),
                     gap,
                   ],
-                  _NumberField(
+                  NumberField(
                     controller: _reorderLevel,
                     label: 'Reorder level',
                     helperText: 'Marked as low stock at or below this quantity',
                     enabled: !isSaving,
-                    validator: _wholeNumber,
                   ),
                   gap,
                   TextFormField(
@@ -219,40 +214,6 @@ class _ProductFormState extends ConsumerState<ProductForm> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _NumberField extends StatelessWidget {
-  static const int _maxDigits = 9;
-
-  final TextEditingController controller;
-  final String label;
-  final String? helperText;
-  final bool enabled;
-  final FormFieldValidator<String> validator;
-
-  const _NumberField({
-    required this.controller,
-    required this.label,
-    required this.enabled,
-    required this.validator,
-    this.helperText,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return TextFormField(
-      controller: controller,
-      enabled: enabled,
-      textInputAction: TextInputAction.next,
-      keyboardType: TextInputType.number,
-      inputFormatters: [
-        FilteringTextInputFormatter.digitsOnly,
-        LengthLimitingTextInputFormatter(_maxDigits),
-      ],
-      decoration: InputDecoration(labelText: label, helperText: helperText),
-      validator: validator,
     );
   }
 }

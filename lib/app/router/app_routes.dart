@@ -17,6 +17,9 @@ abstract class AppRoutes {
   static const String profile = '/profile';
   static const String profileName = 'profile';
 
+  static const String recordMovement = 'record';
+  static const String recordMovementName = 'recordMovement';
+
   // Sub-routes (Deep routes that push on top of shell)
   static const String productDetails = 'details/:id';
   static const String productDetailsName = 'productDetails';

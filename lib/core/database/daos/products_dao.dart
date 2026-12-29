@@ -107,6 +107,15 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
     return count > 0;
   }
 
+  Future<Map<int, DateTime>> getRemoteVersions() async {
+    final rows =
+        await (select(products)..where(
+              (p) => p.remoteId.isNotNull() & p.remoteUpdatedAt.isNotNull(),
+            ))
+            .get();
+    return {for (final row in rows) row.remoteId!: row.remoteUpdatedAt!};
+  }
+
   // Existing stock and deletions stay local; the server only sets opening stock.
   Future<void> upsertRemote(List<ProductsCompanion> entries) {
     assert(entries.every((e) => e.remoteId.value != null));

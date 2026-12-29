@@ -18,6 +18,7 @@ import 'package:stock_flow/features/products/domain/product_failure.dart';
 class _FakeRemote implements ProductRemoteDatasource {
   Object? error;
   String title = 'Mascara';
+  var updatedAt = '2026-01-01T00:00:00.000Z';
 
   @override
   Future<List<ProductModel>> fetchProducts() async {
@@ -30,7 +31,7 @@ class _FakeRemote implements ProductRemoteDatasource {
         'category': 'beauty',
         'price': 9.99,
         'stock': 5,
-        'meta': {'barcode': '123'},
+        'meta': {'barcode': '123', 'updatedAt': updatedAt},
       }),
     ];
   }
@@ -100,7 +101,7 @@ void main() {
     );
   });
 
-  test('refresh does not overwrite unsynced local edits', () async {
+  test('refresh only replaces synced edits with newer server data', () async {
     await repository.refresh();
     final id =
         (await repository.watchProducts(const ProductFilter()).first).single.id;
@@ -112,6 +113,10 @@ void main() {
 
     final [entry] = await db.syncQueueDao.getPending();
     await db.syncQueueDao.complete(entry.id);
+    await repository.refresh();
+    expect((await repository.watchProduct(id).first)?.name, 'My name');
+
+    remote.updatedAt = '2026-01-02T00:00:00.000Z';
     await repository.refresh();
     expect((await repository.watchProduct(id).first)?.name, 'Server name');
   });

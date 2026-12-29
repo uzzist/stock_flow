@@ -23,7 +23,8 @@ abstract class ProductModel with _$ProductModel {
 
 @freezed
 abstract class ProductMetaModel with _$ProductMetaModel {
-  const factory ProductMetaModel({String? barcode}) = _ProductMetaModel;
+  const factory ProductMetaModel({String? barcode, DateTime? updatedAt}) =
+      _ProductMetaModel;
 
   factory ProductMetaModel.fromJson(Map<String, dynamic> json) =>
       _$ProductMetaModelFromJson(json);

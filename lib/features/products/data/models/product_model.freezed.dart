@@ -327,7 +327,7 @@ $ProductMetaModelCopyWith<$Res>? get meta {
 /// @nodoc
 mixin _$ProductMetaModel {
 
- String? get barcode;
+ String? get barcode; DateTime? get updatedAt;
 /// Create a copy of ProductMetaModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -340,16 +340,16 @@ $ProductMetaModelCopyWith<ProductMetaModel> get copyWith => _$ProductMetaModelCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductMetaModel&&(identical(other.barcode, barcode) || other.barcode == barcode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductMetaModel&&(identical(other.barcode, barcode) || other.barcode == barcode)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,barcode);
+int get hashCode => Object.hash(runtimeType,barcode,updatedAt);
 
 @override
 String toString() {
-  return 'ProductMetaModel(barcode: $barcode)';
+  return 'ProductMetaModel(barcode: $barcode, updatedAt: $updatedAt)';
 }
 
 
@@ -360,7 +360,7 @@ abstract mixin class $ProductMetaModelCopyWith<$Res>  {
   factory $ProductMetaModelCopyWith(ProductMetaModel value, $Res Function(ProductMetaModel) _then) = _$ProductMetaModelCopyWithImpl;
 @useResult
 $Res call({
- String? barcode
+ String? barcode, DateTime? updatedAt
 });
 
 
@@ -377,10 +377,11 @@ class _$ProductMetaModelCopyWithImpl<$Res>
 
 /// Create a copy of ProductMetaModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? barcode = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? barcode = freezed,Object? updatedAt = freezed,}) {
   return _then(ProductMetaModel(
 barcode: freezed == barcode ? _self.barcode : barcode // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 
@@ -465,10 +466,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? barcode)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? barcode,  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProductMetaModel() when $default != null:
-return $default(_that.barcode);case _:
+return $default(_that.barcode,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -486,10 +487,10 @@ return $default(_that.barcode);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? barcode)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? barcode,  DateTime? updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _ProductMetaModel():
-return $default(_that.barcode);case _:
+return $default(_that.barcode,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -506,10 +507,10 @@ return $default(_that.barcode);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? barcode)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? barcode,  DateTime? updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _ProductMetaModel() when $default != null:
-return $default(_that.barcode);case _:
+return $default(_that.barcode,_that.updatedAt);case _:
   return null;
 
 }
@@ -521,10 +522,11 @@ return $default(_that.barcode);case _:
 @JsonSerializable()
 
 class _ProductMetaModel implements ProductMetaModel {
-  const _ProductMetaModel({this.barcode});
+  const _ProductMetaModel({this.barcode, this.updatedAt});
   factory _ProductMetaModel.fromJson(Map<String, dynamic> json) => _$ProductMetaModelFromJson(json);
 
 @override final  String? barcode;
+@override final  DateTime? updatedAt;
 
 /// Create a copy of ProductMetaModel
 /// with the given fields replaced by the non-null parameter values.
@@ -539,16 +541,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductMetaModel&&(identical(other.barcode, barcode) || other.barcode == barcode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductMetaModel&&(identical(other.barcode, barcode) || other.barcode == barcode)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,barcode);
+int get hashCode => Object.hash(runtimeType,barcode,updatedAt);
 
 @override
 String toString() {
-  return 'ProductMetaModel(barcode: $barcode)';
+  return 'ProductMetaModel(barcode: $barcode, updatedAt: $updatedAt)';
 }
 
 
@@ -559,7 +561,7 @@ abstract mixin class _$ProductMetaModelCopyWith<$Res> implements $ProductMetaMod
   factory _$ProductMetaModelCopyWith(_ProductMetaModel value, $Res Function(_ProductMetaModel) _then) = __$ProductMetaModelCopyWithImpl;
 @override @useResult
 $Res call({
- String? barcode
+ String? barcode, DateTime? updatedAt
 });
 
 
@@ -576,10 +578,11 @@ class __$ProductMetaModelCopyWithImpl<$Res>
 
 /// Create a copy of ProductMetaModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? barcode = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? barcode = freezed,Object? updatedAt = freezed,}) {
   return _then(_ProductMetaModel(
 barcode: freezed == barcode ? _self.barcode : barcode // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 
