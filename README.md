@@ -1,6 +1,6 @@
 # StockFlow WMS
 
-A warehouse management app built with Flutter. It keeps the whole catalogue and stock ledger on the device, so stock can be found, counted and moved without a connection. Changes queue up locally and sync when the network returns.
+A warehouse management app for Android and the web, built with Flutter. It keeps the whole catalogue and stock ledger on the device, so stock can be found, counted and moved without a connection. Changes queue up locally and sync when the network returns.
 
 <p>
   <img src="docs/screenshots/dashboard.png" width="24%" alt="Dashboard with the stock health bar and products to restock">
@@ -25,6 +25,15 @@ A warehouse management app built with Flutter. It keeps the whole catalogue and 
   <img src="docs/screenshots/inventory.png" width="24%" alt="Stock movements grouped by day">
   <img src="docs/screenshots/profile.png" width="24%" alt="Profile with the sync status">
   <img src="docs/screenshots/dashboard_dark.png" width="24%" alt="Dashboard in the dark theme">
+</p>
+
+### On the web
+
+The same code runs in the browser, with the database stored on the device there too. Wider windows get side navigation and a two-column dashboard.
+
+<p>
+  <img src="docs/screenshots/dashboard_web.png" width="49%" alt="Dashboard in Chrome with side navigation">
+  <img src="docs/screenshots/products_web.png" width="49%" alt="Product list in Chrome with search and filters">
 </p>
 
 ## Architecture
@@ -95,6 +104,15 @@ flutter pub get
 flutter run
 ```
 
+To run it in Chrome, or build it for hosting:
+
+```bash
+flutter run -d chrome
+flutter build web
+```
+
+The hosted build goes in `build/web`. Serve it over HTTPS, which browsers require for the camera and for encrypted session storage.
+
 The sign in form is filled with a public [DummyJSON](https://dummyjson.com) demo account, `emilys` / `emilyspass`.
 
 After changing a table or model, regenerate the code:
@@ -102,6 +120,8 @@ After changing a table or model, regenerate the code:
 ```bash
 dart run build_runner build
 ```
+
+`web/sqlite3.wasm` and `web/drift_worker.js` run the database in the browser. Replace both with the matching versions when upgrading `drift`.
 
 ## Tests
 
@@ -120,4 +140,5 @@ flutter drive --driver=test_driver/integration_test.dart --target=integration_te
 
 - DummyJSON accepts writes but does not store them. New products and stock changes persist on the device only.
 - Suppliers and categories have no management screens yet.
-- The app has been tested on Android. The web build still needs Drift's SQLite files in `web/`.
+- On the web, the page needs a connection to load. Once open, it keeps working offline.
+- Tested on Android and in Chrome. The iOS and macOS builds have not been tested.

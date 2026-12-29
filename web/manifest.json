@@ -1,12 +1,12 @@
 {
-    "name": "stock_flow",
-    "short_name": "stock_flow",
+    "name": "StockFlow WMS",
+    "short_name": "StockFlow",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#1E3A8A",
+    "theme_color": "#1E3A8A",
+    "description": "An offline-first warehouse management app.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

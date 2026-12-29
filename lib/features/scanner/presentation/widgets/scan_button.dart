@@ -29,7 +29,7 @@ class ScanButton extends StatelessWidget {
     if (!_isSupported) return const SizedBox.shrink();
     return IconButton(
       tooltip: 'Scan barcode',
-      icon: const Icon(Icons.barcode_reader),
+      icon: const Icon(Icons.qr_code_scanner),
       onPressed: enabled ? () => _scan(context) : null,
     );
   }

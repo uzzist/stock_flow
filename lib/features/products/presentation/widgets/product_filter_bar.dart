@@ -71,6 +71,7 @@ class _ProductFilterBarState extends ConsumerState<ProductFilterBar> {
     });
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: AppSpacing.paddingHorizontalMd,
