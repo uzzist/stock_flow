@@ -2,6 +2,10 @@
 
 A warehouse management app for Android and the web, built with Flutter. It keeps the whole catalogue and stock ledger on the device, so stock can be found, counted and moved without a connection. Changes queue up locally and sync when the network returns.
 
+**[Try the live demo](https://uzzist.github.io/stock_flow/)** and press **Sign in**. The demo account is already filled in, and changes stay in your browser.
+
+[![Web demo](https://github.com/uzzist/stock_flow/actions/workflows/web.yml/badge.svg)](https://github.com/uzzist/stock_flow/actions/workflows/web.yml)
+
 <p>
   <img src="docs/screenshots/dashboard.png" width="24%" alt="Dashboard with the stock health bar and products to restock">
   <img src="docs/screenshots/products.png" width="24%" alt="Product list with a stock gauge on each row">
@@ -135,6 +139,8 @@ Unit and widget tests cover the database, migrations, token refresh, sync queue,
 ```bash
 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart
 ```
+
+Every push to `main` runs the analyzer and tests on GitHub Actions, then publishes the web demo if they pass.
 
 ## Limitations
 
