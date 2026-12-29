@@ -20,12 +20,11 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
 
 // AsyncNotifier (Injects Repository)
 class AuthNotifier extends AsyncNotifier<UserEntity?> {
-  late final AuthRepository _repository;
+  AuthRepository get _repository => ref.read(authRepositoryProvider);
 
   @override
   Future<UserEntity?> build() async {
-    _repository = ref.watch(authRepositoryProvider);
-    return _repository.getCurrentUser();
+    return ref.watch(authRepositoryProvider).getCurrentUser();
   }
 
   Future<void> login(String username, String password) async {

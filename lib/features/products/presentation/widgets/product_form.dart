@@ -92,7 +92,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
   Widget build(BuildContext context) {
     final editor = ref.watch(productEditorProvider);
     final categories =
-        ref.watch(categoriesProvider).valueOrNull ?? const <CategoryEntity>[];
+        ref.watch(categoriesProvider).value ?? const <CategoryEntity>[];
     final isSaving = editor.isLoading;
     const gap = SizedBox(height: AppSpacing.md);
 

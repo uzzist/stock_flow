@@ -61,7 +61,7 @@ class ProductDetailsPage extends ConsumerWidget {
     final product = id == null
         ? const AsyncData<ProductEntity?>(null)
         : ref.watch(productProvider(id));
-    final loaded = product.valueOrNull;
+    final loaded = product.value;
     final isBusy = ref.watch(productEditorProvider).isLoading;
 
     return Scaffold(
@@ -121,7 +121,7 @@ class _ProductDetails extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final categories =
-        ref.watch(categoriesProvider).valueOrNull ?? const <CategoryEntity>[];
+        ref.watch(categoriesProvider).value ?? const <CategoryEntity>[];
     final category = categories
         .where((c) => c.id == product.categoryId)
         .firstOrNull;

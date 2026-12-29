@@ -65,7 +65,7 @@ final productSyncProvider = AsyncNotifierProvider<ProductSyncNotifier, void>(
   ProductSyncNotifier.new,
 );
 
-class ProductEditor extends AutoDisposeAsyncNotifier<void> {
+class ProductEditor extends AsyncNotifier<void> {
   @override
   Future<void> build() async {}
 

@@ -81,6 +81,7 @@ void main() {
 
   Future<void> pumpAt(WidgetTester tester, String location) async {
     final container = ProviderContainer(
+      retry: (_, _) => null,
       overrides: [
         authRepositoryProvider.overrideWithValue(_SignedInAuth()),
         productRepositoryProvider.overrideWithValue(products),

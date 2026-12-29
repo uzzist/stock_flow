@@ -6,6 +6,6 @@ import 'app/app.dart';
 void main() {
   runApp(
     // ProviderScope stores state for all Riverpod providers across the app
-    const ProviderScope(child: StockFlowApp()),
+    ProviderScope(retry: (_, _) => null, child: const StockFlowApp()),
   );
 }

@@ -30,7 +30,7 @@ class _ProductFilterBarState extends ConsumerState<ProductFilterBar> {
     final filter = ref.watch(productFilterProvider);
     final notifier = ref.read(productFilterProvider.notifier);
     final categories =
-        ref.watch(categoriesProvider).valueOrNull ?? const <CategoryEntity>[];
+        ref.watch(categoriesProvider).value ?? const <CategoryEntity>[];
 
     ref.listen(productFilterProvider.select((f) => f.search), (_, search) {
       if (search != _searchController.text) _searchController.text = search;
