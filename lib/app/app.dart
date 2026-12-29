@@ -36,6 +36,7 @@ class StockFlowApp extends ConsumerWidget {
     return style.copyWith(
       statusBarColor: Colors.transparent,
       systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarContrastEnforced: false,
       systemNavigationBarIconBrightness: style.statusBarIconBrightness,
     );
   }
