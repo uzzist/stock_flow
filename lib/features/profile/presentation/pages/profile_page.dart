@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/utils/context_extensions.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../sync/presentation/widgets/sync_card.dart';
 
@@ -27,15 +26,15 @@ class ProfilePage extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (user != null)
-                  Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.account_circle_outlined),
-                      title: Text(
-                        user.name,
-                        style: context.textTheme.titleMedium,
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: CircleAvatar(
+                      child: Text(
+                        user.name.isEmpty ? '?' : user.name.characters.first,
                       ),
-                      subtitle: Text(user.email),
                     ),
+                    title: Text(user.name),
+                    subtitle: Text(user.email),
                   ),
                 const SizedBox(height: AppSpacing.md),
                 const SyncCard(),

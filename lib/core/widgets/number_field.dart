@@ -9,6 +9,7 @@ class NumberField extends StatelessWidget {
   final String? helperText;
   final bool enabled;
   final FormFieldValidator<int>? validator;
+  final ValueChanged<String>? onChanged;
 
   const NumberField({
     required this.controller,
@@ -16,6 +17,7 @@ class NumberField extends StatelessWidget {
     this.helperText,
     this.enabled = true,
     this.validator,
+    this.onChanged,
     super.key,
   });
 
@@ -24,6 +26,7 @@ class NumberField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       enabled: enabled,
+      onChanged: onChanged,
       textInputAction: TextInputAction.next,
       keyboardType: TextInputType.number,
       inputFormatters: [

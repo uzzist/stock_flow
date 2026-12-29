@@ -20,6 +20,8 @@ class DashboardSummary {
     required this.needsAttention,
   });
 
+  int get inStock => totalProducts - lowStock - outOfStock;
+
   factory DashboardSummary.from({
     required List<ProductEntity> products,
     required int categories,

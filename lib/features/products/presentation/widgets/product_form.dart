@@ -22,6 +22,7 @@ class ProductForm extends ConsumerStatefulWidget {
 
 class _ProductFormState extends ConsumerState<ProductForm> {
   static const double _maxContentWidth = 560;
+  static const double _menuHeight = 320;
   static const int _defaultReorderLevel = 10;
 
   final _formKey = GlobalKey<FormState>();
@@ -122,21 +123,27 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                     validator: _required,
                   ),
                   gap,
-                  DropdownButtonFormField<int?>(
+                  DropdownMenuFormField<int?>(
                     // Rebuild once the categories have loaded.
                     key: ValueKey(categories.length),
-                    initialValue: categories.any((c) => c.id == _categoryId)
+                    enabled: !isSaving,
+                    initialSelection: categories.any((c) => c.id == _categoryId)
                         ? _categoryId
                         : null,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Category'),
-                    onChanged: isSaving ? null : (id) => _categoryId = id,
-                    items: [
-                      const DropdownMenuItem(child: Text('Uncategorized')),
+                    expandedInsets: EdgeInsets.zero,
+                    menuHeight: _menuHeight,
+                    requestFocusOnTap: false,
+                    label: const Text('Category'),
+                    onSelected: (id) => _categoryId = id,
+                    dropdownMenuEntries: [
+                      const DropdownMenuEntry(
+                        value: null,
+                        label: 'Uncategorized',
+                      ),
                       for (final category in categories)
-                        DropdownMenuItem(
+                        DropdownMenuEntry(
                           value: category.id,
-                          child: Text(category.name),
+                          label: category.name,
                         ),
                     ],
                   ),
@@ -204,7 +211,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                     ),
                   ],
                   const SizedBox(height: AppSpacing.lg),
-                  ElevatedButton(
+                  FilledButton(
                     onPressed: isSaving ? null : _save,
                     child: Text(isSaving ? 'Saving…' : 'Save product'),
                   ),

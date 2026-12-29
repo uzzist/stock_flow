@@ -16,17 +16,17 @@ class SemanticColors extends ThemeExtension<SemanticColors> {
   });
 
   static const light = SemanticColors(
-    success: AppColors.success,
-    warning: AppColors.warning,
-    error: AppColors.error,
-    info: AppColors.info,
+    success: AppColors.successLight,
+    warning: AppColors.warningLight,
+    error: AppColors.errorLight,
+    info: AppColors.infoLight,
   );
 
   static const dark = SemanticColors(
-    success: Color(0xFF34D399),
-    warning: Color(0xFFFBBF24),
-    error: Color(0xFFF87171),
-    info: Color(0xFF60A5FA),
+    success: AppColors.successDark,
+    warning: AppColors.warningDark,
+    error: AppColors.errorDark,
+    info: AppColors.infoDark,
   );
 
   @override

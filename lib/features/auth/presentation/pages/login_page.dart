@@ -159,7 +159,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     const SizedBox(height: AppSpacing.lg),
 
                     // Submit Button
-                    ElevatedButton(
+                    FilledButton(
                       onPressed: isLoading ? null : _handleLogin,
                       child: isLoading
                           ? SizedBox(
@@ -170,7 +170,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                 color: context.colors.onPrimary,
                               ),
                             )
-                          : const Text('Sign In'),
+                          : const Text('Sign in'),
                     ),
                   ],
                 ),

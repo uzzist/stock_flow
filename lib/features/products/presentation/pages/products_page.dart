@@ -8,9 +8,9 @@ import '../../../../core/database/product_query.dart';
 import '../../../../core/widgets/message_view.dart';
 import '../../domain/entities/product_entity.dart';
 import '../providers/product_providers.dart';
-import '../widgets/product_card.dart';
 import '../widgets/product_filter_bar.dart';
 import '../widgets/product_sync_status.dart';
+import '../widgets/product_tile.dart';
 
 class ProductsPage extends ConsumerWidget {
   const ProductsPage({super.key});
@@ -105,19 +105,13 @@ class _ProductList extends ConsumerWidget {
   ) {
     return RefreshIndicator(
       onRefresh: ref.read(productSyncProvider.notifier).refresh,
-      child: ListView.separated(
+      child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          AppSpacing.xs,
-          AppSpacing.md,
-          AppSpacing.xxxl * 2,
-        ),
+        padding: const EdgeInsets.only(bottom: AppSpacing.xxxl * 2),
         itemCount: products.length,
-        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
         itemBuilder: (context, index) {
           final product = products[index];
-          return ProductCard(
+          return ProductTile(
             key: ValueKey(product.id),
             product: product,
             onTap: () => context.goNamed(

@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/database/stock_movement_type.dart';
+import '../../../../core/utils/context_extensions.dart';
 import '../../../../core/widgets/message_view.dart';
+import '../../domain/entities/stock_movement.dart';
 import '../providers/inventory_providers.dart';
 import '../widgets/movement_tile.dart';
 
@@ -73,18 +75,7 @@ class InventoryPage extends ConsumerWidget {
                                   'Received, issued and adjusted stock '
                                   'appears here.',
                             )
-                          : ListView.separated(
-                              padding: const EdgeInsets.only(
-                                bottom: AppSpacing.xxxl * 2,
-                              ),
-                              itemCount: movements.length,
-                              separatorBuilder: (_, _) =>
-                                  const Divider(height: 1),
-                              itemBuilder: (_, index) => MovementTile(
-                                key: ValueKey(movements[index].id),
-                                movement: movements[index],
-                              ),
-                            ),
+                          : _MovementList(movements: movements),
                     ),
               ),
             ],
@@ -92,5 +83,57 @@ class InventoryPage extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+class _MovementList extends StatelessWidget {
+  final List<StockMovement> movements;
+
+  const _MovementList({required this.movements});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xxxl * 2),
+      itemCount: movements.length,
+      itemBuilder: (context, index) {
+        final movement = movements[index];
+        final day = _dayOf(movement);
+        final startsDay = index == 0 || _dayOf(movements[index - 1]) != day;
+
+        return Column(
+          key: ValueKey(movement.id),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (startsDay)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.xxs,
+                ),
+                child: Text(
+                  _dayLabel(context, day),
+                  style: context.textTheme.titleSmall?.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            MovementTile(movement: movement),
+          ],
+        );
+      },
+    );
+  }
+
+  static DateTime _dayOf(StockMovement movement) =>
+      DateUtils.dateOnly(movement.createdAt.toLocal());
+
+  static String _dayLabel(BuildContext context, DateTime day) {
+    final today = DateUtils.dateOnly(DateTime.now());
+    if (day == today) return 'Today';
+    if (day == DateUtils.addDaysToDate(today, -1)) return 'Yesterday';
+    return MaterialLocalizations.of(context).formatMediumDate(day);
   }
 }

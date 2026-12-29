@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/utils/context_extensions.dart';
 
@@ -9,31 +10,29 @@ class AuthHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
+        DecoratedBox(
           decoration: BoxDecoration(
-            color: context.colors.primaryContainer,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            Icons.warehouse_rounded,
-            size: 48,
             color: context.colors.primary,
+            borderRadius: AppRadius.borderLg,
+          ),
+          child: Padding(
+            padding: AppSpacing.paddingSm,
+            child: Icon(
+              Icons.warehouse_outlined,
+              size: AppSpacing.xl,
+              color: context.colors.onPrimary,
+            ),
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.lg),
+        Text('StockFlow WMS', style: context.textTheme.headlineMedium),
+        const SizedBox(height: AppSpacing.xxs),
         Text(
-          'StockFlow WMS',
-          style: context.textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          'Enterprise Warehouse Management',
-          style: context.textTheme.bodyMedium?.copyWith(
-            color: context.colors.outline,
+          'Find, count and move warehouse stock, even offline',
+          style: context.textTheme.bodyLarge?.copyWith(
+            color: context.colors.onSurfaceVariant,
           ),
         ),
       ],

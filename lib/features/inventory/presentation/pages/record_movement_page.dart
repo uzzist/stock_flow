@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +10,7 @@ import '../../../../core/utils/context_extensions.dart';
 import '../../../../core/widgets/number_field.dart';
 import '../../../products/domain/entities/product_entity.dart';
 import '../../../products/presentation/providers/product_providers.dart';
+import '../../../products/presentation/widgets/stock_gauge.dart';
 import '../providers/inventory_providers.dart';
 import '../widgets/movement_tile.dart';
 
@@ -22,6 +25,7 @@ class RecordMovementPage extends ConsumerStatefulWidget {
 
 class _RecordMovementPageState extends ConsumerState<RecordMovementPage> {
   static const double _maxContentWidth = 560;
+  static const double _menuHeight = 320;
 
   final _formKey = GlobalKey<FormState>();
   final _quantity = TextEditingController();
@@ -41,6 +45,11 @@ class _RecordMovementPageState extends ConsumerState<RecordMovementPage> {
     StockMovementType.issue => -quantity,
     StockMovementType.adjustment => quantity - product.stockQuantity,
   };
+
+  int _previewDelta(ProductEntity product) {
+    final quantity = int.tryParse(_quantity.text);
+    return quantity == null ? 0 : _delta(quantity, product);
+  }
 
   String? _validateQuantity(int quantity, ProductEntity? product) {
     if (product == null) return null;
@@ -94,33 +103,26 @@ class _RecordMovementPageState extends ConsumerState<RecordMovementPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    DropdownButtonFormField<int>(
+                    DropdownMenuFormField<int>(
                       key: ValueKey(products.length),
-                      initialValue: product?.id,
-                      isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'Product'),
-                      onChanged: isSaving
-                          ? null
-                          : (id) => setState(() => _productId = id),
+                      enabled: !isSaving,
+                      initialSelection: product?.id,
+                      expandedInsets: EdgeInsets.zero,
+                      menuHeight: _menuHeight,
+                      enableFilter: true,
+                      requestFocusOnTap: true,
+                      label: const Text('Product'),
+                      onSelected: (id) => setState(() => _productId = id),
                       validator: (id) => id == null ? 'Choose a product' : null,
-                      items: [
+                      dropdownMenuEntries: [
                         for (final product in products)
-                          DropdownMenuItem(
+                          DropdownMenuEntry(
                             value: product.id,
-                            child: Text(
-                              '${product.name} (${product.sku})',
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                            label: product.name,
+                            trailingIcon: Text('${product.stockQuantity}'),
                           ),
                       ],
                     ),
-                    if (product != null) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        '${product.stockQuantity} on hand',
-                        style: context.textTheme.bodySmall,
-                      ),
-                    ],
                     gap,
                     SegmentedButton<StockMovementType>(
                       showSelectedIcon: false,
@@ -143,11 +145,19 @@ class _RecordMovementPageState extends ConsumerState<RecordMovementPage> {
                       helperText: _type == StockMovementType.adjustment
                           ? 'The total you counted on the shelf'
                           : null,
+                      onChanged: (_) => setState(() {}),
                       enabled: !isSaving,
                       validator: (quantity) => quantity == null
                           ? null
                           : _validateQuantity(quantity, product),
                     ),
+                    if (product != null) ...[
+                      gap,
+                      _StockPreview(
+                        product: product,
+                        delta: _previewDelta(product),
+                      ),
+                    ],
                     gap,
                     TextFormField(
                       controller: _note,
@@ -170,7 +180,7 @@ class _RecordMovementPageState extends ConsumerState<RecordMovementPage> {
                       ),
                     ],
                     const SizedBox(height: AppSpacing.lg),
-                    ElevatedButton(
+                    FilledButton(
                       onPressed: isSaving ? null : () => _save(product),
                       child: Text(isSaving ? 'Saving…' : 'Save movement'),
                     ),
@@ -179,6 +189,45 @@ class _RecordMovementPageState extends ConsumerState<RecordMovementPage> {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StockPreview extends StatelessWidget {
+  final ProductEntity product;
+  final int delta;
+
+  const _StockPreview({required this.product, required this.delta});
+
+  @override
+  Widget build(BuildContext context) {
+    final after = product.stockQuantity + delta;
+    final preview = product.copyWith(stockQuantity: max(after, 0));
+
+    return Card(
+      child: Padding(
+        padding: AppSpacing.paddingMd,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              delta == 0 || after < 0
+                  ? '${product.stockQuantity} on hand'
+                  : '${product.stockQuantity} on hand, $after after this',
+              style: context.textTheme.titleSmall,
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            StockGauge(product: after < 0 ? product : preview),
+            const SizedBox(height: AppSpacing.xxs),
+            Text(
+              'Reorder at ${product.reorderLevel}',
+              style: context.textTheme.bodySmall?.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
+            ),
+          ],
         ),
       ),
     );

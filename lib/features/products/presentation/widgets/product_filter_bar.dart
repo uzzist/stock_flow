@@ -5,7 +5,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/database/product_query.dart';
 import '../../domain/entities/category_entity.dart';
 import '../providers/product_providers.dart';
-import 'stock_badge.dart';
+import 'stock_level_text.dart';
 
 class ProductFilterBar extends ConsumerStatefulWidget {
   const ProductFilterBar({super.key});
@@ -40,21 +40,23 @@ class _ProductFilterBarState extends ConsumerState<ProductFilterBar> {
       children: [
         Padding(
           padding: AppSpacing.paddingHorizontalMd,
-          child: TextField(
+          child: SearchBar(
             controller: _searchController,
+            hintText: 'Search name, SKU or barcode',
             textInputAction: TextInputAction.search,
             onChanged: notifier.setSearch,
-            decoration: InputDecoration(
-              hintText: 'Search name, SKU or barcode',
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: filter.search.isEmpty
-                  ? null
-                  : IconButton(
-                      tooltip: 'Clear search',
-                      icon: const Icon(Icons.close),
-                      onPressed: () => notifier.setSearch(''),
-                    ),
+            leading: const Padding(
+              padding: EdgeInsets.only(left: AppSpacing.xs),
+              child: Icon(Icons.search),
             ),
+            trailing: [
+              if (filter.search.isNotEmpty)
+                IconButton(
+                  tooltip: 'Clear search',
+                  icon: const Icon(Icons.close),
+                  onPressed: () => notifier.setSearch(''),
+                ),
+            ],
           ),
         ),
         SingleChildScrollView(
@@ -66,21 +68,10 @@ class _ProductFilterBarState extends ConsumerState<ProductFilterBar> {
           child: Row(
             spacing: AppSpacing.xs,
             children: [
-              DropdownButtonHideUnderline(
-                child: DropdownButton<int?>(
-                  value: categories.any((c) => c.id == filter.categoryId)
-                      ? filter.categoryId
-                      : null,
-                  onChanged: notifier.setCategory,
-                  items: [
-                    const DropdownMenuItem(child: Text('All categories')),
-                    for (final category in categories)
-                      DropdownMenuItem(
-                        value: category.id,
-                        child: Text(category.name),
-                      ),
-                  ],
-                ),
+              _CategoryChip(
+                categories: categories,
+                selectedId: filter.categoryId,
+                onSelected: notifier.setCategory,
               ),
               for (final level in StockLevel.values)
                 FilterChip(
@@ -93,6 +84,55 @@ class _ProductFilterBarState extends ConsumerState<ProductFilterBar> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _CategoryChip extends StatelessWidget {
+  static const double _menuHeight = 400;
+
+  final List<CategoryEntity> categories;
+  final int? selectedId;
+  final ValueChanged<int?> onSelected;
+
+  const _CategoryChip({
+    required this.categories,
+    required this.selectedId,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = categories.where((c) => c.id == selectedId).firstOrNull;
+
+    return MenuAnchor(
+      style: const MenuStyle(
+        maximumSize: WidgetStatePropertyAll(Size.fromHeight(_menuHeight)),
+      ),
+      menuChildren: [
+        MenuItemButton(
+          onPressed: () => onSelected(null),
+          child: const Text('All categories'),
+        ),
+        for (final category in categories)
+          MenuItemButton(
+            onPressed: () => onSelected(category.id),
+            child: Text(category.name),
+          ),
+      ],
+      builder: (_, controller, _) => FilterChip(
+        label: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(selected?.name ?? 'Category'),
+            const SizedBox(width: AppSpacing.xxs),
+            const Icon(Icons.arrow_drop_down, size: 18),
+          ],
+        ),
+        selected: selected != null,
+        onSelected: (_) =>
+            controller.isOpen ? controller.close() : controller.open(),
+      ),
     );
   }
 }

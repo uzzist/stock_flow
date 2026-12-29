@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/theme/app_typography.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/message_view.dart';
@@ -14,7 +15,8 @@ import '../../domain/entities/category_entity.dart';
 import '../../domain/entities/product_entity.dart';
 import '../providers/product_providers.dart';
 import '../widgets/product_thumbnail.dart';
-import '../widgets/stock_badge.dart';
+import '../widgets/stock_gauge.dart';
+import '../widgets/stock_level_text.dart';
 
 class ProductDetailsPage extends ConsumerWidget {
   final int? productId;
@@ -150,42 +152,30 @@ class _ProductDetails extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Text(product.name, style: context.textTheme.headlineSmall),
-                const SizedBox(height: AppSpacing.xs),
+                const SizedBox(height: AppSpacing.xxs),
                 Text(
                   Money.format(product.priceMinor),
-                  style: context.textTheme.titleLarge,
+                  style: context.textTheme.titleMedium?.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                StockBadge(level: product.stockLevel),
+                const SizedBox(height: AppSpacing.md),
+                _StockCard(product: product),
                 if (product.description.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.lg),
                   Text(
                     product.description,
                     style: context.textTheme.bodyMedium,
                   ),
                 ],
                 const SizedBox(height: AppSpacing.md),
-                _DetailRow(label: 'SKU', value: product.sku),
+                _DetailRow(label: 'SKU', value: product.sku, isCode: true),
                 _DetailRow(
                   label: 'Category',
                   value: category?.name ?? 'Uncategorized',
                 ),
-                _DetailRow(label: 'On hand', value: '${product.stockQuantity}'),
-                _DetailRow(
-                  label: 'Reorder level',
-                  value: '${product.reorderLevel}',
-                ),
                 if (product.barcode case final barcode?)
-                  _DetailRow(label: 'Barcode', value: barcode),
-                const SizedBox(height: AppSpacing.md),
-                OutlinedButton.icon(
-                  onPressed: () => context.pushNamed(
-                    AppRoutes.recordMovementName,
-                    queryParameters: {'productId': '${product.id}'},
-                  ),
-                  icon: const Icon(Icons.swap_vert),
-                  label: const Text('Record movement'),
-                ),
+                  _DetailRow(label: 'Barcode', value: barcode, isCode: true),
                 const SizedBox(height: AppSpacing.lg),
                 Text('Stock history', style: context.textTheme.titleMedium),
                 const SizedBox(height: AppSpacing.xs),
@@ -205,11 +195,76 @@ class _ProductDetails extends ConsumerWidget {
   }
 }
 
+class _StockCard extends StatelessWidget {
+  static const double _gaugeHeight = 12;
+
+  final ProductEntity product;
+
+  const _StockCard({required this.product});
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = context.colors.onSurfaceVariant;
+
+    return Card(
+      child: Padding(
+        padding: AppSpacing.paddingMd,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  '${product.stockQuantity}',
+                  style: context.textTheme.displaySmall?.copyWith(
+                    fontFeatures: AppTypography.tabularFigures,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    'on hand',
+                    style: context.textTheme.bodyMedium?.copyWith(color: muted),
+                  ),
+                ),
+                StockLevelText(level: product.stockLevel),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            StockGauge(product: product, height: _gaugeHeight),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Reorder at ${product.reorderLevel}',
+              style: context.textTheme.bodySmall?.copyWith(color: muted),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            FilledButton.icon(
+              onPressed: () => context.pushNamed(
+                AppRoutes.recordMovementName,
+                queryParameters: {'productId': '${product.id}'},
+              ),
+              icon: const Icon(Icons.swap_vert),
+              label: const Text('Record movement'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _DetailRow extends StatelessWidget {
   final String label;
   final String value;
+  final bool isCode;
 
-  const _DetailRow({required this.label, required this.value});
+  const _DetailRow({
+    required this.label,
+    required this.value,
+    this.isCode = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -218,11 +273,23 @@ class _DetailRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: Text(label, style: context.textTheme.bodyMedium)),
+          Expanded(
+            child: Text(
+              label,
+              style: context.textTheme.bodyMedium?.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
+            ),
+          ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             flex: 2,
-            child: Text(value, style: context.textTheme.titleSmall),
+            child: Text(
+              value,
+              style: context.textTheme.bodyMedium?.merge(
+                isCode ? AppTypography.code : null,
+              ),
+            ),
           ),
         ],
       ),

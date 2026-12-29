@@ -8,7 +8,7 @@ import 'package:stock_flow/features/auth/domain/repositories/auth_repository.dar
 import 'package:stock_flow/features/auth/domain/user_entity.dart';
 import 'package:stock_flow/features/auth/presentation/pages/login_page.dart';
 import 'package:stock_flow/features/auth/presentation/providers/auth_provider.dart';
-import 'package:stock_flow/features/dashboard/presentation/widgets/kpi_card.dart';
+import 'package:stock_flow/features/dashboard/presentation/widgets/stock_health_card.dart';
 import 'package:stock_flow/features/inventory/domain/entities/stock_movement.dart';
 import 'package:stock_flow/features/inventory/domain/repositories/inventory_repository.dart';
 import 'package:stock_flow/features/inventory/presentation/providers/inventory_providers.dart';
@@ -163,12 +163,26 @@ void main() {
     expect(find.text('zzz'), findsNothing);
   });
 
+  testWidgets('wide windows use a navigation rail', (tester) async {
+    tester.view.physicalSize = const Size(1000, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpAt(tester, '/dashboard');
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+  });
+
   testWidgets('a dashboard card opens the filtered products', (tester) async {
     await pumpAt(tester, '/dashboard');
-    expect(find.text('Welcome back, Test'), findsOneWidget);
+    expect(find.text('1 product to restock'), findsOneWidget);
     expect(find.text(r'$59.97'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(KpiCard, 'Low stock'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(StockHealthCard),
+        matching: find.text('Low stock'),
+      ),
+    );
     await tester.pumpAndSettle();
     final chip = tester.widget<FilterChip>(
       find.widgetWithText(FilterChip, 'Low stock'),

@@ -10,13 +10,16 @@ class SplashPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Scaffold(
       body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AuthHeader(),
-            SizedBox(height: AppSpacing.lg),
-            CircularProgressIndicator(),
-          ],
+        child: Padding(
+          padding: AppSpacing.paddingLg,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AuthHeader(),
+              SizedBox(height: AppSpacing.xl),
+              CircularProgressIndicator(),
+            ],
+          ),
         ),
       ),
     );

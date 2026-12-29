@@ -6,13 +6,13 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../core/widgets/message_view.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../products/presentation/providers/product_providers.dart';
-import '../../../products/presentation/widgets/product_card.dart';
 import '../../../products/presentation/widgets/product_sync_status.dart';
+import '../../../products/presentation/widgets/product_tile.dart';
 import '../../domain/entities/dashboard_summary.dart';
 import '../providers/dashboard_providers.dart';
-import '../widgets/kpi_grid.dart';
+import '../widgets/inventory_value_card.dart';
+import '../widgets/stock_health_card.dart';
 
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
@@ -21,8 +21,6 @@ class DashboardPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final userName = ref.watch(authNotifierProvider).value?.name;
-
     return Scaffold(
       appBar: AppBar(title: const Text('Dashboard')),
       body: Column(
@@ -45,16 +43,13 @@ class DashboardPage extends ConsumerWidget {
                     onRefresh: ref.read(productSyncProvider.notifier).refresh,
                     child: SingleChildScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: AppSpacing.paddingMd,
+                      padding: AppSpacing.paddingVerticalMd,
                       child: Center(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(
                             maxWidth: _maxContentWidth,
                           ),
-                          child: _DashboardContent(
-                            summary: summary,
-                            userName: userName,
-                          ),
+                          child: _DashboardContent(summary: summary),
                         ),
                       ),
                     ),
@@ -68,38 +63,61 @@ class DashboardPage extends ConsumerWidget {
 }
 
 class _DashboardContent extends StatelessWidget {
-  final DashboardSummary summary;
-  final String? userName;
+  static const double _twoColumnWidth = 720;
 
-  const _DashboardContent({required this.summary, required this.userName});
+  final DashboardSummary summary;
+
+  const _DashboardContent({required this.summary});
 
   @override
   Widget build(BuildContext context) {
+    final health = StockHealthCard(summary: summary);
+    final value = InventoryValueCard(summary: summary);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (userName case final name?) ...[
-          Text('Welcome back, $name', style: context.textTheme.titleLarge),
-          const SizedBox(height: AppSpacing.md),
-        ],
-        KpiGrid(summary: summary),
+        Padding(
+          padding: AppSpacing.paddingHorizontalMd,
+          child: LayoutBuilder(
+            builder: (_, constraints) => constraints.maxWidth >= _twoColumnWidth
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: AppSpacing.md,
+                    children: [
+                      Expanded(flex: 3, child: health),
+                      Expanded(flex: 2, child: value),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: AppSpacing.sm,
+                    children: [health, value],
+                  ),
+          ),
+        ),
         const SizedBox(height: AppSpacing.lg),
-        Text('Needs attention', style: context.textTheme.titleMedium),
-        const SizedBox(height: AppSpacing.sm),
+        Padding(
+          padding: AppSpacing.paddingHorizontalMd,
+          child: Text('Restock first', style: context.textTheme.titleMedium),
+        ),
+        const SizedBox(height: AppSpacing.xs),
         if (summary.needsAttention.isEmpty)
-          Text(
-            'Every product is above its reorder level.',
-            style: context.textTheme.bodyMedium,
+          Padding(
+            padding: AppSpacing.paddingHorizontalMd,
+            child: Text(
+              'Every product is above its reorder level',
+              style: context.textTheme.bodyMedium?.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
+            ),
           ),
         for (final product in summary.needsAttention)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-            child: ProductCard(
-              product: product,
-              onTap: () => context.goNamed(
-                AppRoutes.productDetailsName,
-                pathParameters: {'id': '${product.id}'},
-              ),
+          ProductTile(
+            product: product,
+            onTap: () => context.goNamed(
+              AppRoutes.productDetailsName,
+              pathParameters: {'id': '${product.id}'},
             ),
           ),
       ],
