@@ -10,6 +10,7 @@ import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/message_view.dart';
 import '../../../inventory/domain/entities/stock_movement.dart';
 import '../../../inventory/presentation/providers/inventory_providers.dart';
+import '../../../inventory/presentation/widgets/movement_actions.dart';
 import '../../../inventory/presentation/widgets/movement_tile.dart';
 import '../../domain/entities/category_entity.dart';
 import '../../domain/entities/product_entity.dart';
@@ -121,7 +122,7 @@ class _ProductDetails extends ConsumerWidget {
   const _ProductDetails({required this.product});
 
   static const double _maxContentWidth = 640;
-  static const double _imageSize = 160;
+  static const double _imageSize = 104;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -144,20 +145,32 @@ class _ProductDetails extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(
-                  child: ProductThumbnail(
-                    url: product.thumbnailUrl,
-                    size: _imageSize,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Text(product.name, style: context.textTheme.headlineSmall),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  Money.format(product.priceMinor),
-                  style: context.textTheme.titleMedium?.copyWith(
-                    color: context.colors.onSurfaceVariant,
-                  ),
+                Row(
+                  spacing: AppSpacing.md,
+                  children: [
+                    ProductThumbnail(
+                      url: product.thumbnailUrl,
+                      size: _imageSize,
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: AppSpacing.xxs,
+                        children: [
+                          Text(
+                            product.name,
+                            style: context.textTheme.headlineSmall,
+                          ),
+                          Text(
+                            Money.format(product.priceMinor),
+                            style: context.textTheme.titleMedium?.copyWith(
+                              color: context.colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.md),
                 _StockCard(product: product),
@@ -212,21 +225,24 @@ class _StockCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(
-                  '${product.stockQuantity}',
-                  style: context.textTheme.displaySmall?.copyWith(
-                    fontFeatures: AppTypography.tabularFigures,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  child: Text(
-                    'on hand',
-                    style: context.textTheme.bodyMedium?.copyWith(color: muted),
+                Text.rich(
+                  TextSpan(
+                    text: '${product.stockQuantity}',
+                    style: context.textTheme.displaySmall?.copyWith(
+                      fontFeatures: AppTypography.tabularFigures,
+                    ),
+                    children: [
+                      TextSpan(
+                        text: ' on hand',
+                        style: context.textTheme.bodyMedium?.copyWith(
+                          color: muted,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 StockLevelText(level: product.stockLevel),
@@ -240,14 +256,7 @@ class _StockCard extends StatelessWidget {
               style: context.textTheme.bodySmall?.copyWith(color: muted),
             ),
             const SizedBox(height: AppSpacing.md),
-            FilledButton.icon(
-              onPressed: () => context.pushNamed(
-                AppRoutes.recordMovementName,
-                queryParameters: {'productId': '${product.id}'},
-              ),
-              icon: const Icon(Icons.swap_vert),
-              label: const Text('Record movement'),
-            ),
+            MovementActions(productId: product.id),
           ],
         ),
       ),

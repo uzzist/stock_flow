@@ -7,17 +7,18 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/database/stock_movement_type.dart';
 import '../../../../core/utils/context_extensions.dart';
-import '../../../../core/widgets/number_field.dart';
 import '../../../products/domain/entities/product_entity.dart';
 import '../../../products/presentation/providers/product_providers.dart';
 import '../../../products/presentation/widgets/stock_gauge.dart';
 import '../providers/inventory_providers.dart';
 import '../widgets/movement_tile.dart';
+import '../widgets/quantity_stepper.dart';
 
 class RecordMovementPage extends ConsumerStatefulWidget {
   final int? productId;
+  final StockMovementType? type;
 
-  const RecordMovementPage({this.productId, super.key});
+  const RecordMovementPage({this.productId, this.type, super.key});
 
   @override
   ConsumerState<RecordMovementPage> createState() => _RecordMovementPageState();
@@ -31,7 +32,7 @@ class _RecordMovementPageState extends ConsumerState<RecordMovementPage> {
   final _quantity = TextEditingController();
   final _note = TextEditingController();
   late int? _productId = widget.productId;
-  var _type = StockMovementType.receive;
+  late var _type = widget.type ?? StockMovementType.receive;
 
   @override
   void dispose() {
@@ -128,7 +129,13 @@ class _RecordMovementPageState extends ConsumerState<RecordMovementPage> {
                       showSelectedIcon: false,
                       segments: [
                         for (final type in StockMovementType.values)
-                          ButtonSegment(value: type, label: Text(type.label)),
+                          ButtonSegment(
+                            value: type,
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(type.label),
+                            ),
+                          ),
                       ],
                       selected: {_type},
                       onSelectionChanged: isSaving
@@ -137,7 +144,7 @@ class _RecordMovementPageState extends ConsumerState<RecordMovementPage> {
                                 setState(() => _type = selection.single),
                     ),
                     gap,
-                    NumberField(
+                    QuantityStepper(
                       controller: _quantity,
                       label: _type == StockMovementType.adjustment
                           ? 'Counted quantity'
@@ -145,7 +152,10 @@ class _RecordMovementPageState extends ConsumerState<RecordMovementPage> {
                       helperText: _type == StockMovementType.adjustment
                           ? 'The total you counted on the shelf'
                           : null,
-                      onChanged: (_) => setState(() {}),
+                      emptyValue: _type == StockMovementType.adjustment
+                          ? product?.stockQuantity ?? 0
+                          : 0,
+                      onChanged: () => setState(() {}),
                       enabled: !isSaving,
                       validator: (quantity) => quantity == null
                           ? null

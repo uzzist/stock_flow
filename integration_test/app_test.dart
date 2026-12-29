@@ -74,7 +74,7 @@ void main() {
     await tap(mascara);
     await waitFor(find.text('Product details'));
 
-    await tap(find.text('Record movement'));
+    await tap(find.widgetWithText(FilledButton, 'Receive'));
     await waitFor(find.text('Save movement'));
     await tester.enterText(field('Quantity'), '24');
     await tester.enterText(field('Note (optional)'), 'Supplier delivery');

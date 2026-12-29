@@ -25,7 +25,7 @@ abstract final class AppTheme {
 
   static ThemeData _build(ColorScheme colors, SemanticColors semanticColors) {
     const textTheme = AppTypography.textTheme;
-    const buttonSize = Size(64, 48);
+    const buttonSize = Size(64, 56);
 
     return ThemeData(
       colorScheme: colors,
@@ -46,6 +46,9 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(minimumSize: buttonSize),
+      ),
+      segmentedButtonTheme: const SegmentedButtonThemeData(
+        style: ButtonStyle(minimumSize: WidgetStatePropertyAll(buttonSize)),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(minimumSize: buttonSize),

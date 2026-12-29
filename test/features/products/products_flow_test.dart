@@ -273,7 +273,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Only 3 on hand'), findsOneWidget);
 
-    await tester.tap(find.text('Adjustment'));
+    await tester.tap(find.text('Adjust'));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Counted quantity'),
@@ -282,6 +282,49 @@ void main() {
     await tester.tap(find.text('Save movement'));
     await tester.pumpAndSettle();
     expect(inventory.recorded, [(StockMovementType.adjustment, -2)]);
+  });
+
+  testWidgets('quick actions open the matching movement', (tester) async {
+    await pumpAt(tester, '/products/details/1');
+    await tester.tap(find.widgetWithText(FilledButton, 'Issue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Blue box'), findsWidgets);
+
+    await tester.tap(find.byTooltip('Increase quantity'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Increase quantity'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Decrease quantity'));
+    await tester.pump();
+    expect(find.text('3 on hand, 2 after this'), findsOneWidget);
+
+    await tester.tap(find.text('Save movement'));
+    await tester.pumpAndSettle();
+    expect(inventory.recorded, [(StockMovementType.issue, -1)]);
+  });
+
+  for (final location in [
+    '/dashboard',
+    '/products/details/1',
+    '/inventory',
+    '/inventory/record?productId=1&type=adjustment',
+  ]) {
+    testWidgets('$location fits a small phone with large text', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpAt(tester, location);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('a stock count steps from the current stock', (tester) async {
+    await pumpAt(tester, '/inventory/record?productId=1&type=adjustment');
+    await tester.tap(find.byTooltip('Decrease quantity'));
+    await tester.pump();
+    expect(find.text('3 on hand, 2 after this'), findsOneWidget);
   });
 
   testWidgets('signing out from the profile returns to login', (tester) async {

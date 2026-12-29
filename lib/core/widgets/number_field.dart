@@ -2,7 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 class NumberField extends StatelessWidget {
-  static const int _maxDigits = 9;
+  static const int maxValue = 999999999;
+  static final int _maxDigits = '$maxValue'.length;
 
   final TextEditingController controller;
   final String label;

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../core/database/stock_movement_type.dart';
 import '../../../../core/utils/context_extensions.dart';
@@ -9,7 +10,13 @@ extension StockMovementTypeLabel on StockMovementType {
   String get label => switch (this) {
     StockMovementType.receive => 'Receive',
     StockMovementType.issue => 'Issue',
-    StockMovementType.adjustment => 'Adjustment',
+    StockMovementType.adjustment => 'Adjust',
+  };
+
+  IconData get icon => switch (this) {
+    StockMovementType.receive => Icons.south_west,
+    StockMovementType.issue => Icons.north_east,
+    StockMovementType.adjustment => Icons.tune,
   };
 }
 
@@ -35,38 +42,41 @@ class MovementTile extends StatelessWidget {
       leading: CircleAvatar(
         backgroundColor: context.colors.surfaceContainerHighest,
         foregroundColor: muted,
-        child: Icon(switch (movement.type) {
-          StockMovementType.receive => Icons.south_west,
-          StockMovementType.issue => Icons.north_east,
-          StockMovementType.adjustment => Icons.tune,
-        }),
+        child: Icon(movement.type.icon),
       ),
-      title: Text(
-        showProduct ? movement.productName : movement.type.label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: Text(
-        [
-          if (showProduct)
-            movement.type.label
-          else
-            MaterialLocalizations.of(context).formatShortDate(localTime),
-          time,
-          ?movement.note,
-        ].join(' · '),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
+      title: Row(
+        spacing: AppSpacing.md,
         children: [
+          Expanded(
+            child: Text(
+              showProduct ? movement.productName : movement.type.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
           Text(
             delta > 0 ? '+$delta' : '$delta',
             style: context.textTheme.titleMedium?.copyWith(
-              color: context.colors.onSurface,
               fontFeatures: AppTypography.tabularFigures,
+            ),
+          ),
+        ],
+      ),
+      subtitle: Row(
+        spacing: AppSpacing.md,
+        children: [
+          Expanded(
+            child: Text(
+              [
+                if (showProduct)
+                  movement.type.label
+                else
+                  MaterialLocalizations.of(context).formatShortDate(localTime),
+                time,
+                ?movement.note,
+              ].join(' · '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           Text(

@@ -10,7 +10,7 @@ class SplashPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Scaffold(
       body: Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: AppSpacing.paddingLg,
           child: Column(
             mainAxisSize: MainAxisSize.min,

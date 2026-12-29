@@ -6,6 +6,7 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../core/widgets/message_view.dart';
+import '../../../inventory/presentation/widgets/movement_actions.dart';
 import '../../../products/presentation/providers/product_providers.dart';
 import '../../../products/presentation/widgets/product_sync_status.dart';
 import '../../../products/presentation/widgets/product_tile.dart';
@@ -77,6 +78,11 @@ class _DashboardContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const Padding(
+          padding: AppSpacing.paddingHorizontalMd,
+          child: MovementActions(),
+        ),
+        const SizedBox(height: AppSpacing.sm),
         Padding(
           padding: AppSpacing.paddingHorizontalMd,
           child: LayoutBuilder(
