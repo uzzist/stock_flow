@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stock_flow/app/app.dart';
 import 'package:stock_flow/core/network/api_exception.dart';
 import 'package:stock_flow/core/network/network_providers.dart';
@@ -11,8 +11,8 @@ import 'package:stock_flow/features/auth/domain/auth_failure.dart';
 import 'package:stock_flow/features/auth/presentation/pages/login_page.dart';
 import 'package:stock_flow/features/auth/presentation/providers/auth_provider.dart';
 
-import '../../helpers/fake_sync.dart';
 import '../../helpers/fake_session_storage.dart';
+import '../../helpers/fake_sync.dart';
 
 class _FakeRemote implements AuthRemoteDatasource {
   ApiException? error;

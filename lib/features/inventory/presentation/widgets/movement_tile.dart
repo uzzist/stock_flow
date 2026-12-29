@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/database/stock_movement_type.dart';

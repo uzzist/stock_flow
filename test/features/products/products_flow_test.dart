@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stock_flow/app/app.dart';
 import 'package:stock_flow/app/router/app_router.dart';
 import 'package:stock_flow/core/database/stock_movement_type.dart';
