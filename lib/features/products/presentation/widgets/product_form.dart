@@ -5,6 +5,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/number_field.dart';
+import '../../../scanner/presentation/widgets/scan_button.dart';
 import '../../domain/entities/category_entity.dart';
 import '../../domain/entities/product_draft.dart';
 import '../../domain/entities/product_entity.dart';
@@ -12,9 +13,15 @@ import '../providers/product_providers.dart';
 
 class ProductForm extends ConsumerStatefulWidget {
   final ProductEntity? product;
+  final String? barcode;
   final VoidCallback onSaved;
 
-  const ProductForm({required this.onSaved, this.product, super.key});
+  const ProductForm({
+    required this.onSaved,
+    this.product,
+    this.barcode,
+    super.key,
+  });
 
   @override
   ConsumerState<ProductForm> createState() => _ProductFormState();
@@ -41,7 +48,9 @@ class _ProductFormState extends ConsumerState<ProductForm> {
     text: '${widget.product?.reorderLevel ?? _defaultReorderLevel}',
   );
   late final _openingStock = TextEditingController(text: '0');
-  late final _barcode = TextEditingController(text: widget.product?.barcode);
+  late final _barcode = TextEditingController(
+    text: widget.product?.barcode ?? widget.barcode,
+  );
   late int? _categoryId = widget.product?.categoryId;
 
   @override
@@ -183,8 +192,12 @@ class _ProductFormState extends ConsumerState<ProductForm> {
                     controller: _barcode,
                     enabled: !isSaving,
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Barcode (optional)',
+                      suffixIcon: ScanButton(
+                        enabled: !isSaving,
+                        onScanned: (code) => _barcode.text = code,
+                      ),
                     ),
                   ),
                   gap,

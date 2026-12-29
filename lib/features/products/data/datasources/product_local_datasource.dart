@@ -25,6 +25,9 @@ class ProductLocalDatasource {
 
   Stream<ProductRow?> watchProduct(int id) => _db.productsDao.watchById(id);
 
+  Future<List<ProductRow>> findByCode(String code) =>
+      _db.productsDao.getByCode(code);
+
   Stream<List<CategoryRow>> watchCategories() => _db.categoriesDao.watchAll();
 
   Future<void> cacheRemote(

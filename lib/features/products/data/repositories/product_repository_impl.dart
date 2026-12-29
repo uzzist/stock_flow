@@ -27,6 +27,11 @@ class ProductRepositoryImpl implements ProductRepository {
       _local.watchProduct(id).map((row) => row == null ? null : _toEntity(row));
 
   @override
+  Future<List<ProductEntity>> findByCode(String code) async => [
+    for (final row in await _local.findByCode(code)) _toEntity(row),
+  ];
+
+  @override
   Stream<List<CategoryEntity>> watchCategories() =>
       _local.watchCategories().map(
         (rows) => [

@@ -17,6 +17,9 @@ abstract class AppRoutes {
   static const String profile = '/profile';
   static const String profileName = 'profile';
 
+  static const String scan = '/scan';
+  static const String scanName = 'scan';
+
   static const String recordMovement = 'record';
   static const String recordMovementName = 'recordMovement';
 

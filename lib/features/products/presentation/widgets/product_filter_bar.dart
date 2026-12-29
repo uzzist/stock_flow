@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/database/product_query.dart';
+import '../../../scanner/presentation/widgets/scan_button.dart';
 import '../../domain/entities/category_entity.dart';
 import '../providers/product_providers.dart';
 import 'stock_level_text.dart';
@@ -23,6 +26,37 @@ class _ProductFilterBarState extends ConsumerState<ProductFilterBar> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> _openScanned(String code) async {
+    final matches = await ref.read(productRepositoryProvider).findByCode(code);
+    if (!mounted) return;
+
+    if (matches.isEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text('No product has the code $code'),
+            action: SnackBarAction(
+              label: 'Add product',
+              onPressed: () => context.goNamed(
+                AppRoutes.productCreateName,
+                queryParameters: {'barcode': code},
+              ),
+            ),
+          ),
+        );
+    } else if (matches.length == 1) {
+      context.goNamed(
+        AppRoutes.productDetailsName,
+        pathParameters: {'id': '${matches.single.id}'},
+      );
+    } else {
+      ref.read(productFilterProvider.notifier)
+        ..clear()
+        ..setSearch(code);
+    }
   }
 
   @override
@@ -56,6 +90,7 @@ class _ProductFilterBarState extends ConsumerState<ProductFilterBar> {
                   icon: const Icon(Icons.close),
                   onPressed: () => notifier.setSearch(''),
                 ),
+              ScanButton(onScanned: _openScanned),
             ],
           ),
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:stock_flow/app/app.dart';
 import 'package:stock_flow/app/router/app_router.dart';
 import 'package:stock_flow/core/database/stock_movement_type.dart';
@@ -22,6 +23,7 @@ import 'package:stock_flow/features/products/presentation/providers/product_prov
 import 'package:stock_flow/features/suppliers/domain/entities/supplier_entity.dart';
 import 'package:stock_flow/features/suppliers/presentation/providers/supplier_providers.dart';
 
+import '../../helpers/fake_camera.dart';
 import '../../helpers/fake_sync.dart';
 
 class _SignedInAuth implements AuthRepository {
@@ -50,6 +52,7 @@ class _FakeProducts implements ProductRepository {
     stockQuantity: 3,
     reorderLevel: 10,
     categoryId: 1,
+    barcode: '4006381333931',
   );
 
   ProductFailure? refreshFailure;
@@ -65,6 +68,10 @@ class _FakeProducts implements ProductRepository {
   @override
   Stream<ProductEntity?> watchProduct(int id) =>
       Stream.value(id == box.id ? box : null);
+  @override
+  Future<List<ProductEntity>> findByCode(String code) async => [
+    if (box.barcode == code) box,
+  ];
   @override
   Stream<List<CategoryEntity>> watchCategories() =>
       Stream.value(const [CategoryEntity(id: 1, name: 'Storage')]);
@@ -117,10 +124,12 @@ class _FakeInventory implements InventoryRepository {
 void main() {
   late _FakeProducts products;
   late _FakeInventory inventory;
+  late FakeCamera camera;
 
   setUp(() {
     products = _FakeProducts();
     inventory = _FakeInventory();
+    MobileScannerPlatform.instance = camera = FakeCamera();
   });
 
   Future<void> pumpAt(WidgetTester tester, String location) async {
@@ -307,6 +316,9 @@ void main() {
     '/dashboard',
     '/products/details/1',
     '/inventory',
+    '/scan',
+    '/products/new',
+    '/products',
     '/inventory/record?productId=1&type=adjustment',
   ]) {
     testWidgets('$location fits a small phone with large text', (tester) async {
@@ -325,6 +337,72 @@ void main() {
     await tester.tap(find.byTooltip('Decrease quantity'));
     await tester.pump();
     expect(find.text('3 on hand, 2 after this'), findsOneWidget);
+  });
+
+  Future<void> scan(WidgetTester tester, String code) async {
+    final button = find.byTooltip('Scan barcode');
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text('Hold the barcode inside the frame'), findsOneWidget);
+    camera
+      ..scan(code)
+      ..scan(code);
+    await tester.pumpAndSettle();
+    expect(find.text('Hold the barcode inside the frame'), findsNothing);
+  }
+
+  testWidgets('scanning a known barcode opens its product', (tester) async {
+    await pumpAt(tester, '/products');
+    await scan(tester, '4006381333931');
+    expect(find.text('Product details'), findsOneWidget);
+    expect(find.text('Blue box'), findsOneWidget);
+  });
+
+  testWidgets('an unknown barcode can be added as a product', (tester) async {
+    await pumpAt(tester, '/products');
+    await scan(tester, '12345670');
+    expect(find.text('No product has the code 12345670'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Add product'));
+    await tester.pumpAndSettle();
+    expect(find.text('Save product'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, '12345670'), findsOneWidget);
+  });
+
+  testWidgets('scanning fills the barcode on the product form', (tester) async {
+    await pumpAt(tester, '/products/new');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Crate');
+    await scan(tester, '12345670');
+    expect(find.widgetWithText(TextFormField, '12345670'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Crate'), findsOneWidget);
+  });
+
+  testWidgets('scanning chooses the product for a movement', (tester) async {
+    await pumpAt(tester, '/inventory/record?type=issue');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Quantity'), '2');
+    await scan(tester, '000');
+    expect(find.text('No product has the code 000'), findsOneWidget);
+
+    await scan(tester, '4006381333931');
+    expect(find.text('3 on hand, 1 after this'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Blue box'), findsOneWidget);
+
+    await tester.tap(find.text('Save movement'));
+    await tester.pumpAndSettle();
+    expect(inventory.recorded, [(StockMovementType.issue, -2)]);
+  });
+
+  testWidgets('scanning can recover from denied camera access', (tester) async {
+    camera.startError = MobileScannerErrorCode.permissionDenied;
+    await pumpAt(tester, '/scan');
+    expect(find.text('Camera access is off'), findsOneWidget);
+
+    camera.startError = null;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('Camera access is off'), findsNothing);
+    expect(find.byTooltip('Turn flashlight on'), findsOneWidget);
   });
 
   testWidgets('signing out from the profile returns to login', (tester) async {

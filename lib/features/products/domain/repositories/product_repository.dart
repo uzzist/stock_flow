@@ -8,6 +8,8 @@ abstract class ProductRepository {
 
   Stream<ProductEntity?> watchProduct(int id);
 
+  Future<List<ProductEntity>> findByCode(String code);
+
   Stream<List<CategoryEntity>> watchCategories();
 
   Future<void> refresh();

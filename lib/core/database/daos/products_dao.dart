@@ -72,6 +72,21 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
     products,
   )..where((p) => p.sku.equals(sku) & p.deletedAt.isNull())).getSingleOrNull();
 
+  Future<List<ProductRow>> getByCode(String code) {
+    // A 12-digit UPC-A code is the same as an EAN-13 code with a leading zero.
+    final codes = [
+      code,
+      if (RegExp(r'^\d{12}$').hasMatch(code)) '0$code',
+      if (RegExp(r'^0\d{12}$').hasMatch(code)) code.substring(1),
+    ];
+    return (select(products)..where(
+          (p) =>
+              p.deletedAt.isNull() &
+              (p.barcode.isIn(codes) | p.sku.equals(code)),
+        ))
+        .get();
+  }
+
   Future<Set<int>> getRemoteIds(Iterable<int> ids) async {
     final rows = await (select(
       products,

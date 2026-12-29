@@ -13,6 +13,7 @@ A warehouse management app built with Flutter. It keeps the whole catalogue and 
 
 - **Dashboard.** Stock health at a glance, total stock value, and the products to restock first. Every figure is computed from the database and updates as stock moves.
 - **Products.** Search by name, SKU or barcode, filter by category and stock level, sort, add, edit and delete.
+- **Barcode scanning.** Scan with the camera to open a product, choose one for a stock movement or fill in the product form. An unknown code can be added as a new product straight away.
 - **Stock gauges.** Each product shows how full its shelf is, with a notch at the reorder level.
 - **Stock movements.** Receive, issue or adjust stock from the dashboard or a product, with large controls and a preview of the result. The ledger is append-only and keeps the running balance.
 - **Offline first.** Every screen reads from SQLite. Writes are saved and queued in one transaction, then pushed in order.
@@ -49,6 +50,7 @@ lib/
     ├── dashboard/    Stock summary
     ├── products/     Catalogue, search, forms
     ├── inventory/    Stock movements
+    ├── scanner/      Barcode camera
     ├── sync/         Offline queue
     ├── suppliers/    Supplier data
     └── profile/      Account and sync status
@@ -79,6 +81,7 @@ lib/
 | Network | `dio`, `connectivity_plus` |
 | Models | `freezed`, `json_serializable` |
 | Session | `flutter_secure_storage` |
+| Scanning | `mobile_scanner` |
 | Interface | `material_ui` (Material 3) |
 
 ## Getting started
@@ -107,7 +110,7 @@ flutter analyze
 flutter test
 ```
 
-Unit and widget tests cover the database, migrations, token refresh, sync queue and main screens. An integration test runs the full flow on a device and saves the screenshots on this page:
+Unit and widget tests cover the database, migrations, token refresh, sync queue, barcode scanning and main screens. An integration test runs the full flow on a device and saves the screenshots on this page:
 
 ```bash
 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart

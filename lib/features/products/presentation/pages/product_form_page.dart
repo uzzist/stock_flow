@@ -7,13 +7,15 @@ import '../providers/product_providers.dart';
 import '../widgets/product_form.dart';
 
 class ProductCreatePage extends StatelessWidget {
-  const ProductCreatePage({super.key});
+  final String? barcode;
+
+  const ProductCreatePage({this.barcode, super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Add product')),
-      body: ProductForm(onSaved: () => context.pop()),
+      body: ProductForm(barcode: barcode, onSaved: () => context.pop()),
     );
   }
 }

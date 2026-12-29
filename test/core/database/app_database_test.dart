@@ -29,6 +29,7 @@ void main() {
     int stock = 0,
     int? categoryId,
     int? supplierId,
+    String? barcode,
   }) => db.productsDao.insertProduct(
     ProductsCompanion.insert(
       sku: sku ?? 'SKU-$name',
@@ -37,6 +38,7 @@ void main() {
       stockQuantity: Value(stock),
       categoryId: Value(categoryId),
       supplierId: Value(supplierId),
+      barcode: Value(barcode),
     ),
   );
 
@@ -66,6 +68,24 @@ void main() {
       expect(await names(search: 'a-1'), ['Blue Box']);
       expect(await names(search: '%'), ['100% Cotton']);
       expect(await names(search: '_'), ['100% Cotton']);
+    });
+
+    test('finds a scanned code by exact barcode or SKU', () async {
+      final upc = await addProduct('Upc', barcode: '036000291452');
+      final ean = await addProduct('Ean', barcode: '0012345678905');
+      final label = await addProduct('Label', sku: 'LBL-1');
+      final gone = await addProduct('Gone', barcode: '999');
+      await db.productsDao.softDelete(gone);
+
+      Future<List<int>> find(String code) async => [
+        for (final row in await db.productsDao.getByCode(code)) row.id,
+      ];
+      expect(await find('036000291452'), [upc]);
+      expect(await find('0036000291452'), [upc]);
+      expect(await find('012345678905'), [ean]);
+      expect(await find('LBL-1'), [label]);
+      expect(await find('3600029'), isEmpty);
+      expect(await find('999'), isEmpty);
     });
 
     test('filters by category and stock level', () async {

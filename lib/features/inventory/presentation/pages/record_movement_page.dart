@@ -10,6 +10,7 @@ import '../../../../core/utils/context_extensions.dart';
 import '../../../products/domain/entities/product_entity.dart';
 import '../../../products/presentation/providers/product_providers.dart';
 import '../../../products/presentation/widgets/stock_gauge.dart';
+import '../../../scanner/presentation/widgets/scan_button.dart';
 import '../providers/inventory_providers.dart';
 import '../widgets/movement_tile.dart';
 import '../widgets/quantity_stepper.dart';
@@ -32,6 +33,7 @@ class _RecordMovementPageState extends ConsumerState<RecordMovementPage> {
   final _quantity = TextEditingController();
   final _note = TextEditingController();
   late int? _productId = widget.productId;
+  int _scanCount = 0;
   late var _type = widget.type ?? StockMovementType.receive;
 
   @override
@@ -39,6 +41,30 @@ class _RecordMovementPageState extends ConsumerState<RecordMovementPage> {
     _quantity.dispose();
     _note.dispose();
     super.dispose();
+  }
+
+  Future<void> _selectScanned(String code) async {
+    final matches = await ref.read(productRepositoryProvider).findByCode(code);
+    if (!mounted) return;
+
+    if (matches.length == 1) {
+      setState(() {
+        _productId = matches.single.id;
+        _scanCount++;
+      });
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            matches.isEmpty
+                ? 'No product has the code $code'
+                : 'Several products share the code $code. Choose one.',
+          ),
+        ),
+      );
   }
 
   int _delta(int quantity, ProductEntity product) => switch (_type) {
@@ -104,24 +130,42 @@ class _RecordMovementPageState extends ConsumerState<RecordMovementPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    DropdownMenuFormField<int>(
-                      key: ValueKey(products.length),
-                      enabled: !isSaving,
-                      initialSelection: product?.id,
-                      expandedInsets: EdgeInsets.zero,
-                      menuHeight: _menuHeight,
-                      enableFilter: true,
-                      requestFocusOnTap: true,
-                      label: const Text('Product'),
-                      onSelected: (id) => setState(() => _productId = id),
-                      validator: (id) => id == null ? 'Choose a product' : null,
-                      dropdownMenuEntries: [
-                        for (final product in products)
-                          DropdownMenuEntry(
-                            value: product.id,
-                            label: product.name,
-                            trailingIcon: Text('${product.stockQuantity}'),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: AppSpacing.xs,
+                      children: [
+                        Expanded(
+                          child: DropdownMenuFormField<int>(
+                            key: ValueKey((products.length, _scanCount)),
+                            enabled: !isSaving,
+                            initialSelection: product?.id,
+                            expandedInsets: EdgeInsets.zero,
+                            menuHeight: _menuHeight,
+                            enableFilter: true,
+                            requestFocusOnTap: true,
+                            label: const Text('Product'),
+                            onSelected: (id) => setState(() => _productId = id),
+                            validator: (id) =>
+                                id == null ? 'Choose a product' : null,
+                            dropdownMenuEntries: [
+                              for (final product in products)
+                                DropdownMenuEntry(
+                                  value: product.id,
+                                  label: product.name,
+                                  trailingIcon: Text(
+                                    '${product.stockQuantity}',
+                                  ),
+                                ),
+                            ],
                           ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                          child: ScanButton(
+                            enabled: !isSaving,
+                            onScanned: _selectScanned,
+                          ),
+                        ),
                       ],
                     ),
                     gap,

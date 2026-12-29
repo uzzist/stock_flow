@@ -14,6 +14,7 @@ import '../../features/products/presentation/pages/product_details_page.dart';
 import '../../features/products/presentation/pages/product_form_page.dart';
 import '../../features/products/presentation/pages/products_page.dart';
 import '../../features/profile/presentation/pages/profile_page.dart';
+import '../../features/scanner/presentation/pages/scan_page.dart';
 import 'app_routes.dart';
 import 'main_shell_screen.dart';
 
@@ -64,6 +65,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: AppRoutes.loginName,
         builder: (context, state) => const LoginPage(),
       ),
+      GoRoute(
+        path: AppRoutes.scan,
+        name: AppRoutes.scanName,
+        builder: (context, state) => const ScanPage(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return MainShellScreen(navigationShell: navigationShell);
@@ -89,7 +95,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: AppRoutes.productCreate,
                     name: AppRoutes.productCreateName,
                     parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) => const ProductCreatePage(),
+                    builder: (context, state) => ProductCreatePage(
+                      barcode: state.uri.queryParameters['barcode'],
+                    ),
                   ),
                   GoRoute(
                     path: AppRoutes.productDetails,
